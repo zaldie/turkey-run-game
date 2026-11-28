@@ -49,7 +49,7 @@ export function makeShotWorld(kind) {
     w.combo = 6;
     w.decoys = 1;
     w.turkey.runPhase = 7.8;
-    w.turkey.dashT = 0.2;
+    w.turkey.sliding = true; // sliding under the flying knife — the set's third verb
     w.farmer.runPhase = 8.4;
     w.entities = [
       { type: 'oven', x: w.scroll + 560, flame: 0.92, phase: 0.6 },

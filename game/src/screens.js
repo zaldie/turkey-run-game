@@ -97,7 +97,7 @@ export function drawTitle(ctx, w, save) {
   ctx.fillText(bestTxt, W / 2 + 138 + bw2 / 2, 273);
 
   // feature chips
-  const feats = ['FEATHER DASH', 'DOUBLE-FLAP GLIDE', 'HIDE IN THE HAY', 'CORN DECOYS', 'NEAR-MISS BONUS'];
+  const feats = ['FEATHER DASH', 'DOUBLE-FLAP GLIDE', 'HIDE IN THE HAY', 'CORN DECOYS', 'CLOSE CALL BONUS'];
   let fx = 0;
   ctx.font = 'bold 11.5px system-ui, sans-serif';
   const widths = feats.map((f) => ctx.measureText(f).width + 22);

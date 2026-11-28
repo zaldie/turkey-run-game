@@ -636,7 +636,7 @@ export function drawOven(ctx, x, gy, flame, t) {
   ctx.strokeStyle = 'rgba(255,255,255,0.34)';
   ctx.lineWidth = 2.6;
   ctx.lineCap = 'round';
-  for (const [ox, ph] of [[22, 0], [56, 2.1]]) {
+  for (const [ox, ph] of [[16, 0], [33, 2.1]]) {
     ctx.beginPath();
     ctx.moveTo(x + ox, gy - 136);
     ctx.quadraticCurveTo(x + ox + 6 + Math.sin(t * 3 + ph) * 3, gy - 152, x + ox + Math.sin(t * 2.2 + ph) * 5, gy - 170);
@@ -649,6 +649,18 @@ export function drawOven(ctx, x, gy, flame, t) {
   ctx.fillStyle = '#17171a';
   ellipse(ctx, x + 24, gy - 118, 11, 5); ctx.fill();
   ellipse(ctx, x + 58, gy - 118, 13, 5); ctx.fill();
+  // a stock pot simmering on the stove top
+  ctx.fillStyle = '#686874';
+  rr(ctx, x + 46, gy - 128, 32, 20, 3); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillRect(x + 50, gy - 125, 6, 15);
+  ctx.fillStyle = '#82828e';
+  rr(ctx, x + 43, gy - 132, 38, 6, 3); ctx.fill();
+  ctx.fillStyle = '#2b2b30';
+  ellipse(ctx, x + 62, gy - 134, 3.4, 2.6); ctx.fill();
   // temperature dial — deep in the red
   ctx.fillStyle = '#efe9dc';
   ellipse(ctx, x + 43, gy - 92, 10, 10); ctx.fill();
@@ -720,14 +732,20 @@ export function drawRollingPin(ctx, x, gy, rot) {
   ctx.save();
   ctx.translate(x, gy - 13);
   ctx.rotate(rot);
+  // handles rotate with the body — a pin is one rigid piece of wood
+  ctx.fillStyle = '#8a5a30';
+  rr(ctx, -43, -4, 13, 8, 3); ctx.fill();
+  rr(ctx, 30, -4, 13, 8, 3); ctx.fill();
   ctx.fillStyle = '#c99a5e';
   rr(ctx, -30, -11, 60, 22, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.4)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
   ctx.fillStyle = '#a4743e';
   ctx.fillRect(-30, -3, 60, 5);
+  ctx.fillStyle = 'rgba(255,240,210,0.5)';
+  rr(ctx, -24, -9, 48, 4.5, 2); ctx.fill();
   ctx.restore();
-  ctx.fillStyle = '#8a5a30';
-  rr(ctx, x - 42, gy - 17, 12, 8, 3); ctx.fill();
-  rr(ctx, x + 30, gy - 17, 12, 8, 3); ctx.fill();
 }
 
 export function drawPot(ctx, x, y) {

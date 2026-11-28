@@ -280,6 +280,12 @@ function drawBarnBg(ctx, w) {
     drawLantern(ctx, tile * 340 - lantOff + 120, 128, w.t + tile);
   }
   drawGround(ctx, w, '#7c4f22', '#65401c', '#96682f', 'barn');
+  // pools of window light where the shafts land on the floorboards
+  ctx.fillStyle = 'rgba(255,214,130,0.10)';
+  for (let i = 0; i < 3; i++) {
+    const wx = 130 + i * 330 - (w.scroll * 0.2 % 330);
+    ellipse(ctx, wx + 95, GROUND_Y + 18, 64, 9); ctx.fill();
+  }
   // hay scatter on the floor
   ctx.strokeStyle = 'rgba(230,180,80,0.5)';
   ctx.lineWidth = 2;
@@ -538,6 +544,7 @@ export function drawWorld(ctx, w) {
     chip(ctx, TURKEY_X, tk.y - 118, 'HIDDEN · SAFE', '#1f7a4d');
   }
   if (w.state === 'play' && tk.gliding) chip(ctx, TURKEY_X, tk.y - 118, 'GLIDING', '#2e5f8a');
+  if (w.state === 'play' && tk.sliding) chip(ctx, TURKEY_X, tk.y - 84, 'SLIDING!', '#2e5f8a');
 
   // particles — little feathers & dust
   for (const p of w.particles) {
