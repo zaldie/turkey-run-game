@@ -75,6 +75,19 @@ export function makeShotWorld(kind) {
     w.endT = 1.2;
     return w;
   }
+  if (kind === 'caught') {
+    const w = base(41);
+    w.state = 'caught';
+    w.distance = 812;
+    w.scroll = w.distance * 9;
+    w.score = 3980;
+    w.lives = 0;
+    w.catch = 100;
+    w.zoneIdx = 1;
+    w.stats = { corn: 14, nearMiss: 5, hits: 3, bestCombo: 7 };
+    w.endT = 1.1;
+    return w;
+  }
   // title
   const w = base(7);
   w.state = 'title';

@@ -229,6 +229,41 @@ function drawEndBody(ctx, w, save, cx) {
       ctx.quadraticCurveTo(sx + 8, 174, sx, 162 + Math.sin(w.t * 3 + i) * 3);
       ctx.stroke();
     }
+    // table dressing: a gravy boat standing by, candles lit, one loose feather
+    ctx.fillStyle = '#efe9dc';
+    ctx.beginPath();
+    ctx.moveTo(cx - 168, 232);
+    ctx.quadraticCurveTo(cx - 172, 246, cx - 156, 248);
+    ctx.lineTo(cx - 128, 248);
+    ctx.quadraticCurveTo(cx - 114, 244, cx - 118, 232);
+    ctx.quadraticCurveTo(cx - 142, 224, cx - 168, 232);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7a4a21';
+    ellipse(ctx, cx - 143, 231, 15, 3.6); ctx.fill();
+    ctx.strokeStyle = '#efe9dc';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - 117, 236); ctx.quadraticCurveTo(cx - 107, 238, cx - 109, 245); ctx.stroke();
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#efe9dc';
+      ctx.fillRect(cx + s * 130 - 3, 216, 6, 22);
+      const fy = 208 + Math.sin(w.t * 6 + s) * 1.5;
+      ctx.fillStyle = 'rgba(255,150,50,0.35)';
+      ellipse(ctx, cx + s * 130, fy, 7.5, 10); ctx.fill();
+      ctx.fillStyle = '#ffd23e';
+      ellipse(ctx, cx + s * 130, fy, 3.6, 6); ctx.fill();
+    }
+    ctx.save();
+    ctx.translate(cx + 90, 247);
+    ctx.rotate(0.7);
+    ctx.fillStyle = '#fdf6dd';
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.quadraticCurveTo(6, -3, 4, 7);
+    ctx.quadraticCurveTo(1, 10, 0, 10);
+    ctx.quadraticCurveTo(-1, 10, -4, 7);
+    ctx.quadraticCurveTo(-6, -3, 0, -9);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
     ctx.fillStyle = '#fff6e3';
     ctx.font = '15px system-ui, sans-serif';
     ctx.fillText(`Farmer Bram caught Wattle ${Math.floor(w.distance)}m from home.`, cx, 276);

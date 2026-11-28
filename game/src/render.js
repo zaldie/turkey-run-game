@@ -98,10 +98,48 @@ function drawFarm(ctx, w, alpha) {
     if (x === 0) ctx.moveTo(x, hy); else ctx.lineTo(x, hy);
   }
   ctx.stroke();
+  // a windmill turning slow over the hills, anchored to the hill pattern
+  const wmOff = w.scroll * 0.12;
+  for (let tile = -1; tile < 2; tile++) {
+    const sx = tile * 1800 + 950 - (wmOff % 1800);
+    if (sx < -120 || sx > W + 120) continue;
+    const wxp = sx + wmOff;
+    const baseY = GROUND_Y - 112 - Math.sin(wxp * 0.004) * 34 - Math.sin(wxp * 0.0013) * 22;
+    const topY = baseY - 104;
+    ctx.strokeStyle = '#6e2f22';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(sx - 16, baseY); ctx.lineTo(sx, topY); ctx.lineTo(sx + 16, baseY);
+    ctx.moveTo(sx - 9, baseY - 40); ctx.lineTo(sx + 9, baseY - 40);
+    ctx.stroke();
+    ctx.fillStyle = '#7c3626';
+    rr(ctx, sx - 13, topY - 4, 26, 20, 3); ctx.fill();
+    const hub = topY + 6;
+    ctx.strokeStyle = '#5d281c';
+    ctx.lineWidth = 3.4;
+    for (let b = 0; b < 4; b++) {
+      const a = t * 0.35 + b * Math.PI / 2 + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, hub);
+      ctx.lineTo(sx + Math.cos(a) * 34, hub + Math.sin(a) * 34);
+      ctx.stroke();
+      ctx.fillStyle = '#8a4430';
+      ellipse(ctx, sx + Math.cos(a) * 36, hub + Math.sin(a) * 36, 6, 3.4); ctx.fill();
+    }
+  }
   // mid layer: fence line + trees + the barn, parallax 0.45
   const mid = w.scroll * 0.45;
   ctx.fillStyle = '#8a4a2e';
   ctx.fillRect(0, GROUND_Y - 64, W, 64);
+  // hedgerow scallops along the top edge of the mid band
+  ctx.fillStyle = '#74391f';
+  const hedgeOff = mid % 74;
+  for (let x = -74; x < W + 74; x += 74) {
+    const hx = x - hedgeOff;
+    const hh = hash(Math.floor((hx + mid) / 74) * 3 + 1);
+    ellipse(ctx, hx + 20, GROUND_Y - 63, 30, 10 + hh * 5); ctx.fill();
+    ellipse(ctx, hx + 52, GROUND_Y - 64, 24, 8 + hh * 4); ctx.fill();
+  }
   const barnOff = ((Math.floor(mid / 1400)) * 1400 - mid) + 620;
   drawBarnBuilding(ctx, barnOff, GROUND_Y - 58, 0.92);
   drawScarecrow(ctx, barnOff - 300, GROUND_Y - 56);
