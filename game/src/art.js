@@ -687,24 +687,39 @@ export function drawHayBale(ctx, x, gy, big = false) {
   const h = big ? 54 : 42;
   ctx.fillStyle = '#dfa83e';
   rr(ctx, x, gy - h, w, h, 12); ctx.fill();
-  ctx.strokeStyle = '#b9832a';
-  ctx.lineWidth = 3;
-  for (let i = 1; i <= 3; i++) {
+  // straw strokes: wavy, varied, following the bale's roundness — uniform
+  // straight ticks used to read as lettering against the twine bands
+  ctx.lineWidth = 1.7;
+  for (let i = 0; i < 11; i++) {
+    const ry = gy - h + 8 + i * (h - 15) / 10;
+    const inset = 6 + Math.abs(i - 5) * 1.1;
+    const sx = x + inset + (i % 3) * 4;
+    const len = (w - inset * 2) * (0.55 + (i % 4) * 0.13);
+    ctx.strokeStyle = i % 2 ? 'rgba(140,95,20,0.5)' : 'rgba(255,240,190,0.5)';
     ctx.beginPath();
-    ctx.moveTo(x + (w / 4) * i, gy - h + 4);
-    ctx.lineTo(x + (w / 4) * i, gy - 4);
+    ctx.moveTo(sx, ry);
+    ctx.quadraticCurveTo(sx + len / 2, ry + (i % 2 ? 2.6 : -2.6), sx + len, ry + (i % 3 - 1) * 1.6);
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(255,240,190,0.65)';
-  rr(ctx, x + 5, gy - h + 5, w - 10, 9, 4); ctx.fill();
-  // loose straw strands + outline
-  ctx.strokeStyle = 'rgba(140,95,20,0.65)';
-  ctx.lineWidth = 1.6;
-  for (let i = 0; i < 6; i++) {
-    const sx = x + 7 + i * (w - 16) / 5;
+  // twine bands, slightly wavy so they sit on the straw
+  ctx.strokeStyle = '#b9832a';
+  ctx.lineWidth = 3;
+  for (const fx of [0.3, 0.68]) {
     ctx.beginPath();
-    ctx.moveTo(sx, gy - h + 10 + (i % 3) * 9);
-    ctx.lineTo(sx + 9, gy - h + 15 + (i % 3) * 9);
+    ctx.moveTo(x + w * fx, gy - h + 3);
+    ctx.quadraticCurveTo(x + w * fx + 2.5, gy - h / 2, x + w * fx, gy - 3);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,240,190,0.5)';
+  rr(ctx, x + 5, gy - h + 4, w - 10, 8, 4); ctx.fill();
+  // loose straws poking out of the silhouette
+  ctx.strokeStyle = 'rgba(146,102,24,0.8)';
+  ctx.lineWidth = 1.8;
+  for (const [px, py, a] of [[0.16, 0.04, -0.7], [0.55, 0.0, -0.25], [0.86, 0.1, 0.5], [0.97, 0.45, 0.9], [0.03, 0.5, -2.6]]) {
+    const sx = x + w * px, sy = gy - h + h * py;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + Math.cos(a) * 9, sy + Math.sin(a) * 9);
     ctx.stroke();
   }
   ctx.strokeStyle = 'rgba(90,58,12,0.5)';
