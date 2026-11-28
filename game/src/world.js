@@ -103,7 +103,10 @@ function burstFeathers(w, n, x, y, cols) {
 }
 
 function floater(w, x, y, text, col = '#fff6e3') {
-  w.floaters.push({ x, y, text, col, t: 0 });
+  // floaters born in the same moment (a crash that is also a close call)
+  // stack upward instead of printing on top of each other
+  const near = w.floaters.filter((f) => Math.abs(f.x - x) < 90).length;
+  w.floaters.push({ x, y: y - near * 25, text, col, t: 0 });
 }
 
 function hitTurkey(w, why) {

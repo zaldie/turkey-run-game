@@ -152,7 +152,6 @@ function drawFarm(ctx, w, alpha) {
   }
   const barnOff = ((Math.floor(mid / 1400)) * 1400 - mid) + 620;
   drawBarnBuilding(ctx, barnOff, GROUND_Y - 58, 0.92);
-  drawScarecrow(ctx, barnOff - 300, GROUND_Y - 56);
   // corn rows in the mid band — this is a working farm, not a stage set
   for (let tile = Math.floor(mid / 150) - 1; tile < Math.floor(mid / 150) + 9; tile++) {
     if (hash(tile * 7 + 3) < 0.45) continue;
@@ -166,6 +165,13 @@ function drawFarm(ctx, w, alpha) {
     if (h < 0.62) drawTree(ctx, sx + 60 + h * 90, GROUND_Y - 56, 0.8 + h * 0.4, tile % 2);
     else drawPumpkin(ctx, sx + 90, GROUND_Y - 54, 1.1);
   }
+  // the scarecrow stands in front of the tree line, big enough to be read —
+  // drawn with the trees, he used to be a speck buried in a canopy
+  ctx.save();
+  ctx.translate(barnOff - 300, GROUND_Y - 56);
+  ctx.scale(1.25, 1.25);
+  drawScarecrow(ctx, 0, 0);
+  ctx.restore();
   drawFenceRun(ctx, -((mid) % 46), GROUND_Y - 58, W + 60);
   // distant birds heading south
   ctx.strokeStyle = 'rgba(70,30,40,0.55)';
