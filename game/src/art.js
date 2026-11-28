@@ -316,26 +316,44 @@ export function drawFarmer(ctx, x, y, o = {}) {
   ctx.save();
   ctx.translate(x, top);
 
-  // legs — denim, running stride
-  ctx.strokeStyle = PAL.farmerDenim;
-  ctx.lineWidth = 11;
+  // legs — proper denim pant legs with cuffs, ending in real boots
+  const l1 = Math.sin(run) * 14;
+  const l2 = Math.sin(run + Math.PI) * 14;
+  const ankleY = 108 + bob * 0.3;
   ctx.lineCap = 'round';
-  const l1 = Math.sin(run) * 17;
-  const l2 = Math.sin(run + Math.PI) * 17;
-  ctx.beginPath();
-  ctx.moveTo(-6, 78); ctx.lineTo(-6 + l1, 112 + bob * 0.3);
-  ctx.moveTo(10, 78); ctx.lineTo(10 + l2, 112 + bob * 0.3);
-  ctx.stroke();
-  // boots — with a darker sole strip so they read as footwear, not blobs
-  ctx.fillStyle = '#241608';
-  ellipse(ctx, -6 + l1 + 4, 117 + bob * 0.3, 9.6, 2.6); ctx.fill();
-  ellipse(ctx, 10 + l2 + 4, 117 + bob * 0.3, 9.6, 2.6); ctx.fill();
-  ctx.fillStyle = '#3a2415';
-  ellipse(ctx, -6 + l1 + 4, 114 + bob * 0.3, 9, 4.5); ctx.fill();
-  ellipse(ctx, 10 + l2 + 4, 114 + bob * 0.3, 9, 4.5); ctx.fill();
-  ctx.fillStyle = 'rgba(255,235,200,0.25)';
-  ellipse(ctx, -6 + l1 + 1, 112 + bob * 0.3, 4.5, 1.8); ctx.fill();
-  ellipse(ctx, 10 + l2 + 1, 112 + bob * 0.3, 4.5, 1.8); ctx.fill();
+  for (const [hx, lx] of [[-6, l1], [10, l2]]) {
+    const ax = hx + lx;
+    ctx.strokeStyle = PAL.farmerDenim;
+    ctx.lineWidth = 13.5;
+    ctx.beginPath();
+    ctx.moveTo(hx, 76); ctx.lineTo(ax, ankleY);
+    ctx.stroke();
+    // cuff band across the ankle end of the leg
+    const dx = ax - hx, dy = ankleY - 76;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    ctx.strokeStyle = 'rgba(220,235,250,0.35)';
+    ctx.lineWidth = 14.5;
+    ctx.beginPath();
+    ctx.moveTo(ax - ux * 7, ankleY - uy * 7);
+    ctx.lineTo(ax - ux * 1.5, ankleY - uy * 1.5);
+    ctx.stroke();
+    // boot: shaft, forward toe, flat sole
+    ctx.fillStyle = '#3a2415';
+    ctx.beginPath();
+    ctx.moveTo(ax - 6, ankleY - 5);
+    ctx.lineTo(ax + 4, ankleY - 5);
+    ctx.lineTo(ax + 5, ankleY + 1);
+    ctx.lineTo(ax + 13, ankleY + 2.5);
+    ctx.quadraticCurveTo(ax + 15.5, ankleY + 3.2, ax + 14, ankleY + 6);
+    ctx.lineTo(ax - 5.5, ankleY + 6);
+    ctx.quadraticCurveTo(ax - 7.5, ankleY + 3, ax - 6, ankleY - 5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#241608';
+    ctx.fillRect(ax - 6, ankleY + 5.4, 20.5, 2.8);
+    ctx.fillStyle = 'rgba(255,235,200,0.22)';
+    ellipse(ctx, ax + 8, ankleY + 0.5, 4.2, 1.6); ctx.fill();
+  }
 
   // torso — red plaid shirt + denim overalls bib
   ctx.fillStyle = PAL.farmerShirt;
@@ -416,68 +434,24 @@ export function drawFarmer(ctx, x, y, o = {}) {
   ctx.fill();
   ctx.restore();
 
-  // head — a face this time: ear, nose, stubble, a two-lobed moustache, a shout
-  ctx.fillStyle = '#d98d54'; // neck
-  ctx.fillRect(-2, 19, 10, 10);
-  ctx.fillStyle = '#e8a06a'; // ear at the back of the head
-  ellipse(ctx, -11, 13, 4.4, 5.6); ctx.fill();
-  ctx.fillStyle = 'rgba(160,90,40,0.6)';
-  ellipse(ctx, -11, 13, 2.1, 3); ctx.fill();
-  ctx.fillStyle = '#e8a06a'; // skull
+  // head — sunburnt, moustache, straw hat (the simple face: it read cleaner)
+  ctx.fillStyle = '#e8a06a';
   ellipse(ctx, 2, 12, 14.5, 13);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(150,95,50,0.35)'; // jaw shade + stubble band
-  ctx.beginPath();
-  ctx.ellipse(3, 19.5, 10.5, 5.6, 0, Math.PI * 0.15, Math.PI * 0.85);
-  ctx.fill();
-  ctx.fillStyle = '#e8a06a'; // profile nose, pointing where he runs
-  ctx.beginPath();
-  ctx.moveTo(12.5, 9.5);
-  ctx.quadraticCurveTo(19.5, 12.5, 13, 16.5);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(46,26,12,0.3)';
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(214,110,70,0.4)'; // sunburn cheek flush
-  ellipse(ctx, 7.5, 15.5, 4.6, 3.2); ctx.fill();
-  ctx.fillStyle = '#8a5a2b'; // moustache — two lobes with a centre dip
-  ellipse(ctx, 0.5, 19.5, 7.6, 3.6); ctx.fill();
-  ellipse(ctx, 10.5, 19, 6.8, 3.3); ctx.fill();
-  ctx.fillStyle = '#5d2418'; // open shouting mouth under the moustache
-  ellipse(ctx, 5.5, 23.6, 4.4, 2.7); ctx.fill();
-  ctx.fillStyle = '#efe9dc';
-  ctx.fillRect(2.2, 21.6, 6.8, 1.7);
-  ctx.fillStyle = '#fff'; // eye — white and pupil, not a dot
-  ellipse(ctx, 8, 8.5, 3.6, 3); ctx.fill();
+  ctx.fillStyle = '#8a5a2b';
+  rr(ctx, -8, 16, 21, 6, 3); ctx.fill(); // moustache
   ctx.fillStyle = PAL.ink;
-  ellipse(ctx, 9.3, 8.5, 1.8, 2.1); ctx.fill();
+  ellipse(ctx, 7, 8, 1.9, 2.4); ctx.fill(); // eye
   ctx.strokeStyle = PAL.ink;
-  ctx.lineWidth = 2.1;
+  ctx.lineWidth = 2;
   ctx.beginPath(); // angry brow
-  ctx.moveTo(2.5, 3.2); ctx.lineTo(12, 5.4);
+  ctx.moveTo(2, 3); ctx.lineTo(11, 5);
   ctx.stroke();
-  // straw hat — shaded brim underside, weave ring, domed two-tone crown
-  ctx.fillStyle = '#c9a13c';
-  ellipse(ctx, 2, 1.8, 21, 5); ctx.fill();
   ctx.fillStyle = '#e8c35a';
-  ellipse(ctx, 2, 0, 21, 5.5); ctx.fill();
-  ctx.strokeStyle = 'rgba(120,90,20,0.5)';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.ellipse(2, 0, 15, 3.6, 0, 0, Math.PI * 2); ctx.stroke();
-  const hg = ctx.createLinearGradient(-9, -14, 13, 0);
-  hg.addColorStop(0, '#f0cd68');
-  hg.addColorStop(1, '#d9a441');
-  ctx.fillStyle = hg;
-  ctx.beginPath();
-  ctx.moveTo(-9, 0);
-  ctx.quadraticCurveTo(-9, -13, 2, -13.5);
-  ctx.quadraticCurveTo(13, -13, 13, 0);
-  ctx.closePath(); ctx.fill();
+  ellipse(ctx, 2, 0, 21, 5.5); ctx.fill(); // hat brim
+  rr(ctx, -9, -12, 22, 12, 5); ctx.fill(); // hat crown
   ctx.fillStyle = '#b03a2e';
-  ctx.fillRect(-9, -3.4, 22, 3.6);
+  ctx.fillRect(-9, -3, 22, 3.5);
 
   ctx.restore();
 }
