@@ -1,0 +1,212 @@
+// No Gravy Tonight! — title and end screens, drawn over the game's own world render.
+
+import { GROUND_Y, H, RUN_LENGTH, W } from './config.js';
+import { PAL, drawFarmer, drawPardonGate, drawTurkey, ellipse, rr } from './art.js';
+import { bubble } from './render.js';
+
+function bigPanel(ctx, x, y, wdt, hgt) {
+  ctx.fillStyle = 'rgba(26,13,6,0.88)';
+  rr(ctx, x, y, wdt, hgt, 18);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,205,120,0.65)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+export function drawTitle(ctx, w, save) {
+  // posed chase at the bottom of the farm scene
+  drawTurkey(ctx, 330, GROUND_Y, { runPhase: w.t * 12.5, t: w.t });
+  drawFarmer(ctx, 128, GROUND_Y, { runPhase: w.t * 11 });
+
+  bigPanel(ctx, 197, 30, 630, 302);
+  // badge
+  ctx.fillStyle = '#b03a2e';
+  const badge = 'A THANKSGIVING CHASE · 3 ZONES · 6 HAZARDS';
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  const bw = ctx.measureText(badge).width + 30;
+  rr(ctx, W / 2 - bw / 2, 48, bw, 24, 12);
+  ctx.fill();
+  ctx.fillStyle = '#ffe9d0';
+  ctx.textAlign = 'center';
+  ctx.fillText(badge, W / 2, 64);
+
+  ctx.fillStyle = '#ffd23e';
+  ctx.font = 'bold 57px Georgia, "Times New Roman", serif';
+  ctx.fillText('NO GRAVY TONIGHT!', W / 2, 128);
+  ctx.fillStyle = '#fff6e3';
+  ctx.font = '15.5px system-ui, sans-serif';
+  ctx.fillText('Outrun Farmer Bram, dodge the 425°F oven & the carving knife —', W / 2, 158);
+  ctx.fillText('and reach the Pardon Gate before dinner is served.', W / 2, 180);
+
+  // roadmap chips
+  const stops = ['① DAWN FARMYARD', '② LANTERN BARN', '③ 425°F KITCHEN', '★ PARDONED!'];
+  let cx = 232;
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  stops.forEach((s, i) => {
+    const wdt = ctx.measureText(s).width + 22;
+    ctx.fillStyle = i === 3 ? '#1f7a4d' : 'rgba(255,246,227,0.14)';
+    rr(ctx, cx, 198, wdt, 27, 13.5);
+    ctx.fill();
+    ctx.fillStyle = '#fff6e3';
+    ctx.textAlign = 'left';
+    ctx.fillText(s, cx + 11, 216);
+    cx += wdt + 8;
+    if (i < 3) {
+      ctx.fillStyle = '#ffb35e';
+      ctx.fillText('›', cx - 4, 216);
+      cx += 8;
+    }
+  });
+  ctx.textAlign = 'center';
+
+  // play button (gentle pulse) + best chip
+  const pulse = 1 + Math.sin(w.t * 3.2) * 0.02;
+  ctx.save();
+  ctx.translate(W / 2 - 88, 268);
+  ctx.scale(pulse, pulse);
+  const grad = ctx.createLinearGradient(0, -24, 0, 24);
+  grad.addColorStop(0, '#ffb03a');
+  grad.addColorStop(1, '#e07b1e');
+  ctx.fillStyle = grad;
+  rr(ctx, -118, -23, 236, 46, 12);
+  ctx.fill();
+  ctx.fillStyle = '#3a1c05';
+  ctx.font = 'bold 19px system-ui, sans-serif';
+  ctx.fillText('RUN FOR IT!  [SPACE]', 0, 7);
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(255,246,227,0.14)';
+  const bestTxt = `BEST: ${Math.floor(save.best || 0).toLocaleString('en-US')} · ESCAPES: ${save.escapes || 0}`;
+  ctx.font = 'bold 12.5px system-ui, sans-serif';
+  const bw2 = ctx.measureText(bestTxt).width + 26;
+  rr(ctx, W / 2 + 138, 245, bw2, 46, 12);
+  ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillText(bestTxt, W / 2 + 138 + bw2 / 2, 273);
+
+  // feature chips
+  const feats = ['FEATHER DASH', 'DOUBLE-FLAP GLIDE', 'HIDE IN THE HAY', 'CORN DECOYS', 'NEAR-MISS BONUS'];
+  let fx = 0;
+  ctx.font = 'bold 11.5px system-ui, sans-serif';
+  const widths = feats.map((f) => ctx.measureText(f).width + 22);
+  fx = W / 2 - (widths.reduce((a, b) => a + b, 0) + (feats.length - 1) * 8) / 2;
+  feats.forEach((f, i) => {
+    ctx.fillStyle = 'rgba(26,13,6,0.8)';
+    rr(ctx, fx, 348, widths[i], 25, 12.5);
+    ctx.fill();
+    ctx.fillStyle = '#ffd98a';
+    ctx.fillText(f, fx + widths[i] / 2, 365);
+    fx += widths[i] + 8;
+  });
+
+  // the farmer's shout goes last so the panel never swallows it
+  bubble(ctx, 196, GROUND_Y - 200, 'COME BACK HERE, DINNER!');
+
+  // controls footer
+  ctx.fillStyle = 'rgba(26,13,6,0.72)';
+  rr(ctx, 132, H - 40, 760, 28, 14);
+  ctx.fill();
+  ctx.fillStyle = '#fff6e3';
+  ctx.font = '12.5px system-ui, sans-serif';
+  ctx.fillText('SPACE / W — Jump, again to Glide · S / ↓ — Slide & Hide · SHIFT — Feather Dash · K — Corn Decoy · M — Mute', W / 2, H - 21);
+}
+
+function statGrid(ctx, w, cx, y) {
+  const stats = [
+    ['SCORE', Math.floor(w.score).toLocaleString('en-US')],
+    ['DISTANCE', `${Math.min(RUN_LENGTH, Math.floor(w.distance))}m`],
+    ['CORN', `${w.stats.corn}`],
+    ['NEAR MISSES', `${w.stats.nearMiss}`],
+    ['BEST COMBO', `×${w.stats.bestCombo}`],
+    ['FEATHERS LEFT', `${Math.max(0, w.lives)}`],
+  ];
+  stats.forEach((s, i) => {
+    const colX = cx - 168 + (i % 3) * 168;
+    const rowY = y + Math.floor(i / 3) * 47;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffb35e';
+    ctx.font = 'bold 10.5px system-ui, sans-serif';
+    ctx.fillText(s[0], colX, rowY);
+    ctx.fillStyle = '#fff6e3';
+    ctx.font = 'bold 21px system-ui, sans-serif';
+    ctx.fillText(s[1], colX, rowY + 25);
+  });
+  ctx.textAlign = 'center';
+}
+
+export function drawEnd(ctx, w, save) {
+  if (w.state === 'escaped') {
+    // outside at last: a bright dawn wash over the kitchen, the gate standing clear at the right
+    const dawn = ctx.createLinearGradient(0, 0, 0, H);
+    dawn.addColorStop(0, 'rgba(126,61,104,0.88)');
+    dawn.addColorStop(0.55, 'rgba(217,107,74,0.88)');
+    dawn.addColorStop(1, 'rgba(247,168,60,0.92)');
+    ctx.fillStyle = dawn;
+    ctx.fillRect(0, 0, W, H);
+    drawPardonGate(ctx, 742, GROUND_Y, w.t);
+    drawTurkey(ctx, 672, GROUND_Y, { runPhase: 0, t: w.t, gliding: true });
+    bigPanel(ctx, 36, 96, 566, 348);
+    drawEndBody(ctx, w, save, 319);
+    return;
+  }
+  ctx.fillStyle = 'rgba(20,4,2,0.55)';
+  ctx.fillRect(0, 0, W, H);
+  bigPanel(ctx, 212, 96, 600, 348);
+  drawEndBody(ctx, w, save, W / 2);
+}
+
+function drawEndBody(ctx, w, save, cx) {
+  let gridY = 292;
+  if (w.state === 'caught') {
+    ctx.fillStyle = '#ff7a5e';
+    ctx.font = 'bold 44px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('DINNER IS SERVED', cx, 150);
+    // the platter
+    ctx.fillStyle = '#c8ccd2';
+    ellipse(ctx, cx, 238, 108, 20); ctx.fill();
+    ctx.fillStyle = '#9aa2ab';
+    ellipse(ctx, cx, 233, 108, 19); ctx.fill();
+    drawTurkey(ctx, cx - 6, 228, { runPhase: 0, hurt: true, t: w.t });
+    // steam
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 3.5;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      const sx = cx + i * 44;
+      ctx.moveTo(sx, 188);
+      ctx.quadraticCurveTo(sx + 8, 174, sx, 162 + Math.sin(w.t * 3 + i) * 3);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fff6e3';
+    ctx.font = '15px system-ui, sans-serif';
+    ctx.fillText(`Farmer Bram caught Wattle ${Math.floor(w.distance)}m from home.`, cx, 276);
+    ctx.fillText('The gravy boat sails on…', cx, 296);
+    gridY = 312;
+  } else {
+    ctx.fillStyle = '#ffd23e';
+    ctx.font = 'bold 52px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('PARDONED!', cx, 162);
+    ctx.fillStyle = '#fff6e3';
+    ctx.font = '15.5px system-ui, sans-serif';
+    ctx.fillText('Wattle reached the Pardon Gate — officially NOT dinner.', cx, 198);
+    ctx.fillText('Escape bonus +1,000!', cx, 222);
+    ctx.fillStyle = '#ffe9a8';
+    ctx.font = 'bold 14px system-ui, sans-serif';
+    ctx.fillText(`Total escapes so far: ${save.escapes || 0}`, cx, 252);
+    gridY = 282;
+  }
+  statGrid(ctx, w, cx, gridY);
+  // restart button
+  const grad = ctx.createLinearGradient(0, 386, 0, 428);
+  grad.addColorStop(0, '#ffb03a');
+  grad.addColorStop(1, '#e07b1e');
+  ctx.fillStyle = grad;
+  rr(ctx, cx - 118, 388, 236, 42, 11);
+  ctx.fill();
+  ctx.fillStyle = '#3a1c05';
+  ctx.font = 'bold 17px system-ui, sans-serif';
+  ctx.fillText('RUN AGAIN  [R]', cx, 415);
+  ctx.fillStyle = PAL.cream;
+}

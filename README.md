@@ -1,0 +1,45 @@
+# No Gravy Tonight!
+
+A Thanksgiving turkey escape game for the make.fun bounty **turkey-run-game-01**
+("Make the best turkey escape game"), built by @clever-fox-71.
+
+Thanksgiving morning. Farmer Bram has the oven at 425°F, the carving knife sharpened,
+and one turkey-shaped hole on his dinner table. You are **Wattle** — and you have other plans.
+
+## The run
+
+One continuous chase across three zones to the **Pardon Gate**:
+
+1. **Dawn Farmyard** — fences, hay bales and mud under a low sun
+2. **Lantern Barn** — barrels, crates and carving knives hanging in the lantern light
+3. **425°F Kitchen** — an oven that bursts flame on a timer, flying knives, rolling pins, falling pots
+
+Farmer Bram is always on your tail. His grip (the catch meter) tightens every time you
+crash, slice yourself, or slog through mud — and loosens while you run clean, hide in
+the hay, or toss him a corn decoy. Lose all your feathers, or let his grip fill, and
+dinner is served. Reach the gate and you are **PARDONED!**
+
+## Moves
+
+- **SPACE / W** — jump; press again in the air to double-flap **glide**
+- **S / ↓** — slide (under hanging knives, into hay to hide)
+- **SHIFT** — feather dash (burst of speed, brief and precious)
+- **K** — toss a corn decoy (Bram stops to stare; his grip slips)
+- **M** — mute · **R** — run again
+
+Corn scores points and builds your combo; clean passes earn near-miss bonuses;
+a golden feather gives a life back. Best score and escape count persist.
+
+## Tech
+
+Plain HTML5 canvas + ES modules, zero libraries, zero network requests — every
+sprite is drawn in code and every sound (gobble, squawk, oven roar, the little
+banjo loop) is synthesized with WebAudio. `game/` is fully static.
+
+- Play locally: `node serve.ts` then open http://localhost:8080
+- Hand in: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` (Node 22)
+
+Screenshots in `screenshots/` are real renders of this code, staged through the
+game's own `?shot=` scenes (see `shots.json`).
+
+MIT licensed.

@@ -1,0 +1,567 @@
+// No Gravy Tonight! — all art is drawn in code: characters, props and hazards.
+// One consistent autumn palette, thick shapes, soft shading — built to read at screenshot size.
+
+export const PAL = {
+  sky: '#f7b733',
+  cream: '#fff6e3',
+  ink: '#3a2415',
+  brown: '#6b4226',
+  darkBrown: '#4a2c17',
+  turkeyBody: '#8a5a2b',
+  turkeyDark: '#6e4520',
+  red: '#c0392b',
+  orange: '#e67e22',
+  gold: '#f1c40f',
+  farmerShirt: '#b03a2e',
+  farmerDenim: '#2e5f8a',
+  barnRed: '#a03428',
+  barnDark: '#7c271e',
+  wood: '#9c6b3f',
+  woodDark: '#77502c',
+  leaf: '#d97b29',
+  leafRed: '#b84a2b',
+  grass: '#7a9a3d',
+};
+
+export function rr(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+export function ellipse(ctx, x, y, rx, ry) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+}
+
+// ---------------------------------------------------------------- the turkey
+// (x, y) is the turkey's ground anchor (feet). Drawn facing right.
+export function drawTurkey(ctx, x, y, o = {}) {
+  const run = o.runPhase || 0;
+  const sliding = !!o.sliding;
+  const gliding = !!o.gliding;
+  const hurt = !!o.hurt;
+  const bob = sliding ? 0 : Math.abs(Math.sin(run)) * 4;
+  const bodyY = y - (sliding ? 16 : 34) - bob;
+  const lean = o.dashing ? 0.22 : sliding ? 0.5 : 0.08;
+
+  ctx.save();
+  ctx.translate(x, bodyY);
+  ctx.rotate(lean * 0.4);
+
+  // tail fan — layered autumn feathers behind the body
+  const fan = [-0.95, -0.62, -0.3, 0, 0.3];
+  const fanCols = ['#b84a2b', '#d97b29', '#e8a13a', '#d97b29', '#b84a2b'];
+  fan.forEach((a, i) => {
+    ctx.save();
+    ctx.translate(-20, 2);
+    ctx.rotate(a - 0.5);
+    ctx.fillStyle = fanCols[i];
+    ellipse(ctx, -16, 0, 24, 8.5);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,230,160,0.85)';
+    ellipse(ctx, -30, 0, 7, 5);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // legs (skip while sliding — tucked)
+  if (!sliding) {
+    ctx.strokeStyle = '#e08a2e';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    const l1 = Math.sin(run) * 13;
+    const l2 = Math.sin(run + Math.PI) * 13;
+    ctx.beginPath();
+    ctx.moveTo(-4, 16); ctx.lineTo(-4 + l1, 30 + bob * 0.4);
+    ctx.moveTo(8, 16); ctx.lineTo(8 + l2, 30 + bob * 0.4);
+    ctx.stroke();
+  }
+
+  // body
+  ctx.fillStyle = hurt ? '#a03d2a' : PAL.turkeyBody;
+  ellipse(ctx, 0, 0, 30, 21);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.13)';
+  ellipse(ctx, -4, 8, 24, 12);
+  ctx.fill();
+  ctx.fillStyle = hurt ? '#b84a30' : PAL.turkeyDark;
+  ellipse(ctx, 4, -4, 20, 13);
+  ctx.fill();
+
+  // wing — flaps hard while gliding
+  ctx.save();
+  ctx.translate(2, 0);
+  ctx.rotate(gliding ? Math.sin((o.t || 0) * 26) * 0.75 - 0.3 : Math.sin(run * 0.5) * 0.12);
+  ctx.fillStyle = '#7c4f22';
+  ellipse(ctx, -2, 2, 17, 9);
+  ctx.fill();
+  ctx.fillStyle = '#96682f';
+  ellipse(ctx, -4, 0, 12, 6);
+  ctx.fill();
+  ctx.restore();
+
+  // neck + head
+  ctx.strokeStyle = hurt ? '#a03d2a' : PAL.turkeyBody;
+  ctx.lineWidth = 11;
+  ctx.beginPath();
+  ctx.moveTo(20, -8);
+  ctx.quadraticCurveTo(30, -20, 34, -26);
+  ctx.stroke();
+  ctx.fillStyle = '#7a4a21';
+  ellipse(ctx, 36, -29, 11.5, 10);
+  ctx.fill();
+  // snood + wattle
+  ctx.fillStyle = '#d63c2f';
+  ellipse(ctx, 40, -20, 4.5, 8);
+  ctx.fill();
+  ellipse(ctx, 33, -19, 3.6, 6);
+  ctx.fill();
+  // beak
+  ctx.fillStyle = '#f39c2c';
+  ctx.beginPath();
+  ctx.moveTo(45, -31);
+  ctx.lineTo(58, -27);
+  ctx.lineTo(45, -24);
+  ctx.closePath();
+  ctx.fill();
+  // eye — wide and worried
+  ctx.fillStyle = '#fff';
+  ellipse(ctx, 38, -32, 4.6, 4.6);
+  ctx.fill();
+  ctx.fillStyle = PAL.ink;
+  ellipse(ctx, 39.5, -32, 2.3, 2.3);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- the farmer
+// (x, y) is the farmer's ground anchor. Big, looming, knife raised. Facing right.
+export function drawFarmer(ctx, x, y, o = {}) {
+  const run = o.runPhase || 0;
+  const bob = Math.abs(Math.sin(run)) * 5;
+  const top = y - 118 - bob;
+
+  ctx.save();
+  ctx.translate(x, top);
+
+  // legs — denim, running stride
+  ctx.strokeStyle = PAL.farmerDenim;
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  const l1 = Math.sin(run) * 17;
+  const l2 = Math.sin(run + Math.PI) * 17;
+  ctx.beginPath();
+  ctx.moveTo(-6, 78); ctx.lineTo(-6 + l1, 112 + bob * 0.3);
+  ctx.moveTo(10, 78); ctx.lineTo(10 + l2, 112 + bob * 0.3);
+  ctx.stroke();
+  // boots
+  ctx.fillStyle = '#3a2415';
+  ellipse(ctx, -6 + l1 + 4, 114 + bob * 0.3, 9, 4.5); ctx.fill();
+  ellipse(ctx, 10 + l2 + 4, 114 + bob * 0.3, 9, 4.5); ctx.fill();
+
+  // torso — red plaid shirt + denim overalls bib
+  ctx.fillStyle = PAL.farmerShirt;
+  rr(ctx, -19, 26, 42, 56, 9); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let i = 0; i < 3; i++) { ctx.fillRect(-19, 36 + i * 15, 42, 3); }
+  ctx.fillStyle = PAL.farmerDenim;
+  rr(ctx, -13, 46, 30, 36, 5); ctx.fill();
+  ctx.fillStyle = '#f1c40f';
+  ellipse(ctx, -6, 54, 2.6, 2.6); ctx.fill();
+  ellipse(ctx, 10, 54, 2.6, 2.6); ctx.fill();
+
+  // back arm pumping
+  ctx.strokeStyle = PAL.farmerShirt;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-14, 34);
+  ctx.lineTo(-24, 58 + Math.sin(run) * 7);
+  ctx.stroke();
+
+  // front arm raised with the carving knife
+  ctx.beginPath();
+  ctx.moveTo(18, 34);
+  ctx.lineTo(34, 16 + Math.sin(run * 2) * 3);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(36, 12 + Math.sin(run * 2) * 3);
+  ctx.rotate(-0.5 + Math.sin(run * 2) * 0.12);
+  ctx.fillStyle = '#5a3a1e';
+  rr(ctx, -3, -16, 6, 16, 3); ctx.fill(); // handle
+  const grad = ctx.createLinearGradient(0, -52, 0, -14);
+  grad.addColorStop(0, '#eef2f5');
+  grad.addColorStop(1, '#aeb9c2');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(-3.5, -14);
+  ctx.lineTo(3.5, -14);
+  ctx.lineTo(2, -44);
+  ctx.quadraticCurveTo(1, -54, -2.5, -50);
+  ctx.lineTo(-3.5, -30);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // head — sunburnt, moustache, straw hat
+  ctx.fillStyle = '#e8a06a';
+  ellipse(ctx, 2, 12, 14.5, 13);
+  ctx.fill();
+  ctx.fillStyle = '#8a5a2b';
+  rr(ctx, -8, 16, 21, 6, 3); ctx.fill(); // moustache
+  ctx.fillStyle = PAL.ink;
+  ellipse(ctx, 7, 8, 1.9, 2.4); ctx.fill(); // eye
+  ctx.strokeStyle = PAL.ink;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); // angry brow
+  ctx.moveTo(2, 3); ctx.lineTo(11, 5);
+  ctx.stroke();
+  ctx.fillStyle = '#e8c35a';
+  ellipse(ctx, 2, 0, 21, 5.5); ctx.fill(); // hat brim
+  rr(ctx, -9, -12, 22, 12, 5); ctx.fill(); // hat crown
+  ctx.fillStyle = '#b03a2e';
+  ctx.fillRect(-9, -3, 22, 3.5);
+
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- scenery & props
+// All props take (ctx, x, groundY) with the prop's base sitting on groundY.
+
+export function drawTree(ctx, x, gy, s = 1, hue = 0) {
+  ctx.save();
+  ctx.translate(x, gy);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#5f4126';
+  rr(ctx, -7, -86, 14, 86, 6); ctx.fill();
+  const cols = hue ? ['#c65a24', '#dd8438', '#b84a2b'] : ['#d97b29', '#e8a13a', '#c65a24'];
+  ctx.fillStyle = cols[0];
+  ellipse(ctx, 0, -118, 52, 44); ctx.fill();
+  ctx.fillStyle = cols[1];
+  ellipse(ctx, -30, -96, 34, 28); ctx.fill();
+  ellipse(ctx, 32, -100, 36, 30); ctx.fill();
+  ctx.fillStyle = cols[2];
+  ellipse(ctx, 4, -132, 30, 24); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,150,0.5)';
+  ellipse(ctx, -14, -126, 15, 10); ctx.fill();
+  ctx.restore();
+}
+
+export function drawPumpkin(ctx, x, gy, s = 1) {
+  ctx.save();
+  ctx.translate(x, gy);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#d96f1e';
+  ellipse(ctx, 0, -13, 21, 14); ctx.fill();
+  ctx.fillStyle = '#c65f16';
+  ellipse(ctx, -9, -13, 12, 13); ctx.fill();
+  ellipse(ctx, 9, -13, 12, 13); ctx.fill();
+  ctx.fillStyle = '#5f7a2e';
+  rr(ctx, -2.5, -30, 5, 7, 2); ctx.fill();
+  ctx.restore();
+}
+
+export function drawFenceRun(ctx, x, gy, w) {
+  ctx.fillStyle = PAL.woodDark;
+  for (let px = x; px < x + w; px += 46) ctx.fillRect(px, gy - 52, 7, 52);
+  ctx.fillStyle = PAL.wood;
+  ctx.fillRect(x - 4, gy - 46, w + 8, 8);
+  ctx.fillRect(x - 4, gy - 24, w + 8, 8);
+}
+
+// A red barn front with a white-cross door — the farm's anchor building.
+export function drawBarnBuilding(ctx, x, gy, s = 1) {
+  ctx.save();
+  ctx.translate(x, gy);
+  ctx.scale(s, s);
+  ctx.fillStyle = PAL.barnDark;
+  ctx.beginPath();
+  ctx.moveTo(-86, -150); ctx.lineTo(0, -196); ctx.lineTo(86, -150); ctx.lineTo(86, 0); ctx.lineTo(-86, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = PAL.barnRed;
+  ctx.fillRect(-78, -146, 156, 146);
+  ctx.fillStyle = '#5f231b';
+  ctx.beginPath();
+  ctx.moveTo(-90, -146); ctx.lineTo(0, -198); ctx.lineTo(90, -146); ctx.lineTo(74, -146); ctx.lineTo(0, -186); ctx.lineTo(-74, -146);
+  ctx.closePath(); ctx.fill();
+  // loft window
+  ctx.fillStyle = '#ffd98a';
+  rr(ctx, -13, -132, 26, 26, 3); ctx.fill();
+  ctx.strokeStyle = '#fff6e3';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-13, -132, 26, 26);
+  ctx.beginPath(); ctx.moveTo(0, -132); ctx.lineTo(0, -106); ctx.moveTo(-13, -119); ctx.lineTo(13, -119); ctx.stroke();
+  // big door with white cross
+  ctx.fillStyle = '#7c271e';
+  rr(ctx, -27, -78, 54, 78, 3); ctx.fill();
+  ctx.strokeStyle = '#fff6e3';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(-27, -78, 54, 78);
+  ctx.beginPath();
+  ctx.moveTo(-27, -78); ctx.lineTo(27, 0); ctx.moveTo(27, -78); ctx.lineTo(-27, 0);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawLantern(ctx, x, y, t) {
+  const sway = Math.sin(t * 1.4 + x) * 3;
+  ctx.strokeStyle = 'rgba(40,22,10,0.8)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + sway, y - 12); ctx.stroke();
+  const glow = ctx.createRadialGradient(x + sway, y, 2, x + sway, y, 44);
+  glow.addColorStop(0, 'rgba(255,196,86,0.55)');
+  glow.addColorStop(1, 'rgba(255,196,86,0)');
+  ctx.fillStyle = glow;
+  ellipse(ctx, x + sway, y, 44, 44); ctx.fill();
+  ctx.fillStyle = '#3a2415';
+  rr(ctx, x + sway - 7, y - 12, 14, 20, 3); ctx.fill();
+  ctx.fillStyle = '#ffcf6e';
+  rr(ctx, x + sway - 4, y - 8, 8, 12, 2); ctx.fill();
+}
+
+// ---------------------------------------------------------------- hazards & pickups
+
+export function drawFenceHazard(ctx, x, gy) {
+  ctx.fillStyle = PAL.woodDark;
+  ctx.fillRect(x, gy - 56, 8, 56);
+  ctx.fillRect(x + 44, gy - 56, 8, 56);
+  ctx.fillStyle = PAL.wood;
+  ctx.fillRect(x - 5, gy - 52, 62, 9);
+  ctx.fillRect(x - 5, gy - 30, 62, 9);
+  ctx.fillStyle = '#fff6e3';
+  ctx.beginPath();
+  ctx.moveTo(x + 12, gy - 52); ctx.lineTo(x + 22, gy - 64); ctx.lineTo(x + 32, gy - 52);
+  ctx.closePath(); ctx.fill();
+}
+
+export function drawHayBale(ctx, x, gy, big = false) {
+  const w = big ? 74 : 56;
+  const h = big ? 54 : 42;
+  ctx.fillStyle = '#dfa83e';
+  rr(ctx, x, gy - h, w, h, 12); ctx.fill();
+  ctx.strokeStyle = '#b9832a';
+  ctx.lineWidth = 3;
+  for (let i = 1; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x + (w / 4) * i, gy - h + 4);
+    ctx.lineTo(x + (w / 4) * i, gy - 4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,240,190,0.65)';
+  rr(ctx, x + 5, gy - h + 5, w - 10, 9, 4); ctx.fill();
+}
+
+export function drawMud(ctx, x, gy, w) {
+  ctx.fillStyle = '#5d4023';
+  ellipse(ctx, x + w / 2, gy + 4, w / 2, 9); ctx.fill();
+  ctx.fillStyle = '#71522c';
+  ellipse(ctx, x + w / 2 - 8, gy + 2, w / 3, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ellipse(ctx, x + w / 2 - 16, gy + 1, 16, 3); ctx.fill();
+}
+
+export function drawBarrel(ctx, x, gy) {
+  ctx.fillStyle = '#8a5a30';
+  rr(ctx, x, gy - 52, 40, 52, 8); ctx.fill();
+  ctx.fillStyle = '#6e4520';
+  ctx.fillRect(x, gy - 40, 40, 5);
+  ctx.fillRect(x, gy - 16, 40, 5);
+  ctx.fillStyle = 'rgba(255,235,200,0.35)';
+  ctx.fillRect(x + 6, gy - 50, 7, 48);
+}
+
+export function drawCrates(ctx, x, gy) {
+  ctx.fillStyle = '#a4743e';
+  rr(ctx, x, gy - 44, 46, 44, 3); ctx.fill();
+  rr(ctx, x + 8, gy - 84, 40, 40, 3); ctx.fill();
+  ctx.strokeStyle = '#77502c';
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(x + 2, gy - 42, 42, 40);
+  ctx.strokeRect(x + 10, gy - 82, 36, 36);
+  ctx.beginPath();
+  ctx.moveTo(x + 2, gy - 42); ctx.lineTo(x + 44, gy - 2);
+  ctx.moveTo(x + 44, gy - 42); ctx.lineTo(x + 2, gy - 2);
+  ctx.stroke();
+}
+
+// The oven: a black iron range whose door bursts open with flame on a timer.
+// flame: 0 (shut) .. 1 (full burst)
+export function drawOven(ctx, x, gy, flame, t) {
+  ctx.fillStyle = '#2b2b30';
+  rr(ctx, x, gy - 108, 86, 108, 8); ctx.fill();
+  ctx.fillStyle = '#3d3d44';
+  rr(ctx, x + 6, gy - 130, 74, 26, 6); ctx.fill(); // stovetop back
+  ctx.fillStyle = '#17171a';
+  ellipse(ctx, x + 24, gy - 118, 11, 5); ctx.fill();
+  ellipse(ctx, x + 58, gy - 118, 13, 5); ctx.fill();
+  // temperature dial — deep in the red
+  ctx.fillStyle = '#efe9dc';
+  ellipse(ctx, x + 43, gy - 92, 10, 10); ctx.fill();
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x + 43, gy - 92); ctx.lineTo(x + 49, gy - 98); ctx.stroke();
+  ctx.fillStyle = '#c0392b';
+  ctx.font = 'bold 10px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('425°F', x + 43, gy - 76);
+  // door
+  const open = flame > 0.05;
+  ctx.fillStyle = open ? '#120d0a' : '#45454d';
+  rr(ctx, x + 12, gy - 66, 62, 56, 6); ctx.fill();
+  if (open) {
+    const flick = 0.85 + Math.sin(t * 31) * 0.15;
+    const fw = (26 + flame * 74) * flick;
+    const grad = ctx.createLinearGradient(x + 14, 0, x + 14 + fw + 34, 0);
+    grad.addColorStop(0, 'rgba(255,120,20,0.95)');
+    grad.addColorStop(0.55, 'rgba(255,176,32,0.8)');
+    grad.addColorStop(1, 'rgba(255,200,60,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x + 14, gy - 62);
+    ctx.quadraticCurveTo(x + 14 + fw, gy - 52, x + 14 + fw + 34, gy - 38);
+    ctx.quadraticCurveTo(x + 14 + fw, gy - 26, x + 14, gy - 16);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,230,150,0.9)';
+    ellipse(ctx, x + 26, gy - 38, 13, 10); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(255,140,40,0.5)';
+    rr(ctx, x + 18, gy - 60, 50, 44, 5); ctx.fill();
+  }
+  ctx.fillStyle = '#888';
+  rr(ctx, x + 12, gy - 72, 62, 6, 3); ctx.fill(); // handle
+}
+
+// A carving knife, drawn pointing down-left in flight. angle in radians.
+export function drawKnife(ctx, x, y, angle, s = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#5a3a1e';
+  rr(ctx, -4, -26, 8, 24, 3.5); ctx.fill();
+  const grad = ctx.createLinearGradient(0, 0, 0, 44);
+  grad.addColorStop(0, '#eef2f5');
+  grad.addColorStop(1, '#9fb0bc');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(-5, 0);
+  ctx.lineTo(5, 0);
+  ctx.lineTo(3.4, 30);
+  ctx.quadraticCurveTo(2.4, 44, -3.4, 38);
+  ctx.lineTo(-5, 16);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+export function drawRollingPin(ctx, x, gy, rot) {
+  ctx.save();
+  ctx.translate(x, gy - 13);
+  ctx.rotate(rot);
+  ctx.fillStyle = '#c99a5e';
+  rr(ctx, -30, -11, 60, 22, 10); ctx.fill();
+  ctx.fillStyle = '#a4743e';
+  ctx.fillRect(-30, -3, 60, 5);
+  ctx.restore();
+  ctx.fillStyle = '#8a5a30';
+  rr(ctx, x - 42, gy - 17, 12, 8, 3); ctx.fill();
+  rr(ctx, x + 30, gy - 17, 12, 8, 3); ctx.fill();
+}
+
+export function drawPot(ctx, x, y) {
+  ctx.fillStyle = '#565660';
+  ctx.beginPath();
+  ctx.moveTo(x - 20, y);
+  ctx.lineTo(x + 20, y);
+  ctx.lineTo(x + 15, y + 26);
+  ctx.quadraticCurveTo(x, y + 32, x - 15, y + 26);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3d3d44';
+  ctx.fillRect(x - 23, y - 5, 46, 6);
+  ctx.strokeStyle = '#3d3d44';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.arc(x, y - 6, 7, Math.PI, 0); ctx.stroke();
+}
+
+export function drawCorn(ctx, x, y, t) {
+  const bob = Math.sin(t * 3 + x * 0.05) * 3;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.rotate(0.5);
+  ctx.fillStyle = '#f5c542';
+  ellipse(ctx, 0, 0, 8, 15); ctx.fill();
+  ctx.fillStyle = '#e0aa26';
+  for (let rI = -1; rI <= 1; rI++) for (let cI = -2; cI <= 2; cI++) {
+    ellipse(ctx, rI * 4.4, cI * 5.4, 1.7, 2.3); ctx.fill();
+  }
+  ctx.fillStyle = '#6f9a3d';
+  ctx.beginPath();
+  ctx.moveTo(-6, 8); ctx.quadraticCurveTo(-14, 18, -4, 20); ctx.quadraticCurveTo(-2, 13, 0, 9);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+export function drawFeatherPickup(ctx, x, y, t) {
+  const bob = Math.sin(t * 2.6 + x * 0.04) * 4;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.rotate(-0.5 + Math.sin(t * 2 + x) * 0.12);
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+  glow.addColorStop(0, 'rgba(255,240,190,0.75)');
+  glow.addColorStop(1, 'rgba(255,240,190,0)');
+  ctx.fillStyle = glow;
+  ellipse(ctx, 0, 0, 24, 24); ctx.fill();
+  ctx.fillStyle = '#fdf6dd';
+  ctx.beginPath();
+  ctx.moveTo(0, -17);
+  ctx.quadraticCurveTo(11, -6, 7, 10);
+  ctx.quadraticCurveTo(3, 17, 0, 18);
+  ctx.quadraticCurveTo(-3, 17, -7, 10);
+  ctx.quadraticCurveTo(-11, -6, 0, -17);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#c9a86a';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(0, 17); ctx.stroke();
+  ctx.restore();
+}
+
+// The finish: a white gate with a presidential-seal style banner — PARDONED!
+export function drawPardonGate(ctx, x, gy, t) {
+  ctx.fillStyle = '#f4ead2';
+  ctx.fillRect(x, gy - 176, 14, 176);
+  ctx.fillRect(x + 118, gy - 176, 14, 176);
+  ctx.fillStyle = '#e3d3ac';
+  ctx.fillRect(x - 6, gy - 190, 144, 16);
+  // bunting
+  const cols = ['#b03a2e', '#f4ead2', '#2e5f8a'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = cols[i % 3];
+    ctx.beginPath();
+    ctx.moveTo(x + 8 + i * 20, gy - 174);
+    ctx.quadraticCurveTo(x + 18 + i * 20, gy - 156, x + 28 + i * 20, gy - 174);
+    ctx.closePath(); ctx.fill();
+  }
+  // seal medallion
+  const cy = gy - 128;
+  ctx.fillStyle = '#2e5f8a';
+  ellipse(ctx, x + 66, cy, 25, 25); ctx.fill();
+  ctx.strokeStyle = '#f1c40f';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x + 66, cy, 21, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#f4ead2';
+  ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('★', x + 66, cy + 5);
+  ctx.fillStyle = '#3a2415';
+  ctx.font = 'bold 13px system-ui, sans-serif';
+  ctx.fillText('PARDON GATE', x + 66, gy - 84);
+  // light sparkles
+  ctx.fillStyle = `rgba(255,220,120,${0.5 + Math.sin(t * 4) * 0.3})`;
+  ellipse(ctx, x + 20, gy - 210, 3, 3); ctx.fill();
+  ellipse(ctx, x + 112, gy - 216, 2.4, 2.4); ctx.fill();
+}
