@@ -242,38 +242,50 @@ function drawEndBody(ctx, w, save, cx) {
     ctx.fillStyle = '#9aa2ab';
     ellipse(ctx, cx, 233, 108, 19); ctx.fill();
     drawTurkey(ctx, cx - 6, 228, { runPhase: 0, hurt: true, t: w.t });
-    // steam
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.lineWidth = 3.5;
-    for (let i = -1; i <= 1; i++) {
+    // garnish around the platter rim — parsley leaves and orange slices
+    for (let i = 0; i < 7; i++) {
+      const gx = cx - 84 + i * 28;
+      ctx.fillStyle = i % 2 ? '#3fa46a' : '#35794d';
+      ellipse(ctx, gx, 246, 8.5, 4.4); ctx.fill();
+    }
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#f39c2c';
+      ellipse(ctx, cx + s * 96, 240, 8, 6); ctx.fill();
+      ctx.fillStyle = '#fbe3b0';
+      ellipse(ctx, cx + s * 96, 240, 4.6, 3.4); ctx.fill();
+    }
+    // steam — off the hot platter rim, clear of the bird, thin and tall
+    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = 2.4;
+    for (const s of [-1, 1]) {
       ctx.beginPath();
-      const sx = cx + i * 44;
-      ctx.moveTo(sx, 188);
-      ctx.quadraticCurveTo(sx + 8, 174, sx, 162 + Math.sin(w.t * 3 + i) * 3);
+      const sx = cx + s * 82;
+      ctx.moveTo(sx, 224);
+      ctx.quadraticCurveTo(sx + 9, 206, sx, 190 + Math.sin(w.t * 3 + s) * 3);
       ctx.stroke();
     }
     // table dressing: a gravy boat standing by, candles lit, one loose feather
     ctx.fillStyle = '#efe9dc';
     ctx.beginPath();
-    ctx.moveTo(cx - 168, 232);
-    ctx.quadraticCurveTo(cx - 172, 246, cx - 156, 248);
-    ctx.lineTo(cx - 128, 248);
-    ctx.quadraticCurveTo(cx - 114, 244, cx - 118, 232);
-    ctx.quadraticCurveTo(cx - 142, 224, cx - 168, 232);
+    ctx.moveTo(cx - 186, 234);
+    ctx.quadraticCurveTo(cx - 190, 248, cx - 174, 250);
+    ctx.lineTo(cx - 148, 250);
+    ctx.quadraticCurveTo(cx - 134, 246, cx - 138, 234);
+    ctx.quadraticCurveTo(cx - 160, 226, cx - 186, 234);
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#7a4a21';
-    ellipse(ctx, cx - 143, 231, 15, 3.6); ctx.fill();
+    ellipse(ctx, cx - 162, 233, 15, 3.6); ctx.fill();
     ctx.strokeStyle = '#efe9dc';
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(cx - 117, 236); ctx.quadraticCurveTo(cx - 107, 238, cx - 109, 245); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 137, 238); ctx.quadraticCurveTo(cx - 127, 240, cx - 129, 247); ctx.stroke();
     for (const s of [-1, 1]) {
       ctx.fillStyle = '#efe9dc';
-      ctx.fillRect(cx + s * 130 - 3, 216, 6, 22);
+      ctx.fillRect(cx + s * 128 - 3, 216, 6, 22);
       const fy = 208 + Math.sin(w.t * 6 + s) * 1.5;
       ctx.fillStyle = 'rgba(255,150,50,0.35)';
-      ellipse(ctx, cx + s * 130, fy, 7.5, 10); ctx.fill();
+      ellipse(ctx, cx + s * 128, fy, 7.5, 10); ctx.fill();
       ctx.fillStyle = '#ffd23e';
-      ellipse(ctx, cx + s * 130, fy, 3.6, 6); ctx.fill();
+      ellipse(ctx, cx + s * 128, fy, 3.6, 6); ctx.fill();
     }
     ctx.save();
     ctx.translate(cx + 90, 247);

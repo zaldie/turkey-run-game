@@ -104,7 +104,9 @@ function drawFarm(ctx, w, alpha) {
     const sx = tile * 1800 + 950 - (wmOff % 1800);
     if (sx < -120 || sx > W + 120) continue;
     const wxp = sx + wmOff;
-    const baseY = GROUND_Y - 112 - Math.sin(wxp * 0.004) * 34 - Math.sin(wxp * 0.0013) * 22;
+    // planted on the same hill line the contour stroke draws — with its own
+    // private math it used to float, sink, or sprout out of a tree canopy
+    const baseY = GROUND_Y - 88 - Math.sin(wxp * 0.004 + 2) * 26 - Math.sin(wxp * 0.0013) * 16 + 8;
     const topY = baseY - 104;
     ctx.strokeStyle = '#6e2f22';
     ctx.lineWidth = 5;
