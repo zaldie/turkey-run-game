@@ -80,17 +80,31 @@ export function drawTurkey(ctx, x, y, o = {}) {
     ctx.restore();
   });
 
-  // legs (skip while sliding — tucked)
+  // legs (skip while sliding — tucked): feathered drumstick, shank, real feet
   if (!sliding) {
-    ctx.strokeStyle = '#e08a2e';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
     const l1 = Math.sin(run) * 13;
     const l2 = Math.sin(run + Math.PI) * 13;
-    ctx.beginPath();
-    ctx.moveTo(-4, 16); ctx.lineTo(-4 + l1, 30 + bob * 0.4);
-    ctx.moveTo(8, 16); ctx.lineTo(8 + l2, 30 + bob * 0.4);
-    ctx.stroke();
+    ctx.lineCap = 'round';
+    for (const [hx, lx, far] of [[8, l2, true], [-4, l1, false]]) {
+      const ax = hx + lx;
+      const ay = 33 + bob * 0.5;
+      // drumstick thigh, feathered where it leaves the body
+      ctx.fillStyle = far ? '#6d4520' : PAL.turkeyDark;
+      ellipse(ctx, hx, 17, 7, 9.5); ctx.fill();
+      // orange shank
+      ctx.strokeStyle = far ? '#c47424' : '#e08a2e';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(hx, 21); ctx.lineTo(ax, ay);
+      ctx.stroke();
+      // a proper bird foot: three toes, two forward and one back
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay); ctx.lineTo(ax + 9, ay + 2.5);
+      ctx.moveTo(ax, ay); ctx.lineTo(ax + 3.5, ay + 3.8);
+      ctx.moveTo(ax, ay); ctx.lineTo(ax - 6, ay + 2.5);
+      ctx.stroke();
+    }
   }
 
   // body
@@ -122,15 +136,32 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ellipse(ctx, 0, 0, 30, 21);
   ctx.fill();
 
-  // wing — flaps hard while gliding
+  // wing — layered flight feathers, not a blob; flaps hard while gliding
   ctx.save();
   ctx.translate(2, 0);
   ctx.rotate(gliding ? Math.sin((o.t || 0) * 26) * 0.75 - 0.3 : Math.sin(run * 0.5) * 0.12);
   ctx.fillStyle = '#7c4f22';
-  ellipse(ctx, -2, 2, 17, 9);
+  ellipse(ctx, -2, 2, 17, 9.5);
   ctx.fill();
-  ctx.fillStyle = '#96682f';
-  ellipse(ctx, -4, 0, 12, 6);
+  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // three primary feathers fanning toward the tail, each tipped lighter
+  const primCols = ['#96682f', '#a5713a', '#8a5f2a'];
+  for (let i = 0; i < 3; i++) {
+    ctx.save();
+    ctx.translate(2 - i * 2, -1 + i * 2.6);
+    ctx.rotate(0.5 - i * 0.16);
+    ctx.fillStyle = primCols[i];
+    ellipse(ctx, -9, 0, 10.5, 3.6);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,230,170,0.35)';
+    ellipse(ctx, -16.5, 0, 3.4, 2.2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = '#b98a48'; // covert layer over the feather bases
+  ellipse(ctx, 1, -2.5, 9.5, 5);
   ctx.fill();
   ctx.restore();
 
