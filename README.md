@@ -1,7 +1,11 @@
 # No Gravy Tonight!
 
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/zaldie/turkey-run-game/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/zaldie/turkey-run-game/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+
 A Thanksgiving turkey escape game for the make.fun bounty **turkey-run-game-01**
-("Make the best turkey escape game"), built by @clever-fox-71.
+(["Make the best turkey escape game"](https://make.fun/bounty/turkey-run-game-01)), built by @clever-fox-71.
 
 Thanksgiving morning. Farmer Bram has the oven at 425°F, the carving knife sharpened,
 and one turkey-shaped hole on his dinner table. You are **Wattle** — and you have other plans.
