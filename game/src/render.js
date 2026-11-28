@@ -123,9 +123,17 @@ function drawFarm(ctx, w, alpha) {
       ctx.moveTo(sx, hub);
       ctx.lineTo(sx + Math.cos(a) * 34, hub + Math.sin(a) * 34);
       ctx.stroke();
-      ctx.fillStyle = '#8a4430';
-      ellipse(ctx, sx + Math.cos(a) * 36, hub + Math.sin(a) * 36, 6, 3.4); ctx.fill();
+      // wide paddles at the blade tips, angled with the blade — it must read
+      // as a windmill even when half of it hides behind something
+      ctx.save();
+      ctx.translate(sx + Math.cos(a) * 35, hub + Math.sin(a) * 35);
+      ctx.rotate(a);
+      ctx.fillStyle = '#a85a3c';
+      rr(ctx, -3.4, -9, 6.8, 18, 2.5); ctx.fill();
+      ctx.restore();
     }
+    ctx.fillStyle = '#5d281c';
+    ellipse(ctx, sx, hub, 4.6, 4.6); ctx.fill();
   }
   // mid layer: fence line + trees + the barn, parallax 0.45
   const mid = w.scroll * 0.45;

@@ -148,13 +148,36 @@ function statGrid(ctx, w, cx, y) {
 
 export function drawEnd(ctx, w, save) {
   if (w.state === 'escaped') {
-    // outside at last: a bright dawn wash over the kitchen, the gate standing clear at the right
+    // outside at last: an opaque dawn sky (no kitchen ghosts bleeding through),
+    // a fenced yard under the gate, and the gate standing clear at the right
     const dawn = ctx.createLinearGradient(0, 0, 0, H);
-    dawn.addColorStop(0, 'rgba(126,61,104,0.88)');
-    dawn.addColorStop(0.55, 'rgba(217,107,74,0.88)');
-    dawn.addColorStop(1, 'rgba(247,168,60,0.92)');
+    dawn.addColorStop(0, '#7e3d68');
+    dawn.addColorStop(0.55, '#d96b4a');
+    dawn.addColorStop(1, '#f7a83c');
     ctx.fillStyle = dawn;
     ctx.fillRect(0, 0, W, H);
+    const sun = ctx.createRadialGradient(884, 128, 8, 884, 128, 120);
+    sun.addColorStop(0, 'rgba(255,244,205,0.75)');
+    sun.addColorStop(1, 'rgba(255,244,205,0)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(740, 0, 284, 280);
+    ctx.fillStyle = '#ffeec2';
+    ellipse(ctx, 884, 128, 30, 30); ctx.fill();
+    // the yard: ground band, a fence run behind the gate, pumpkins by the posts
+    ctx.fillStyle = '#b06a34';
+    ctx.fillRect(0, GROUND_Y + 4, W, H - GROUND_Y);
+    ctx.fillStyle = 'rgba(120,66,30,0.55)';
+    ctx.fillRect(0, GROUND_Y + 4, W, 5);
+    ctx.strokeStyle = 'rgba(96,54,26,0.65)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(616, GROUND_Y - 44); ctx.lineTo(1024, GROUND_Y - 44);
+    ctx.moveTo(616, GROUND_Y - 20); ctx.lineTo(1024, GROUND_Y - 20);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(96,54,26,0.75)';
+    for (let fx = 632; fx < 1024; fx += 52) ctx.fillRect(fx, GROUND_Y - 52, 6, 56);
+    drawPumpkin(ctx, 640, GROUND_Y + 6, 0.8);
+    drawPumpkin(ctx, 986, GROUND_Y + 6, 0.95);
     // celebration dressing: bunting swags + falling confetti over the yard
     const flagCols = ['#e74c3c', '#f4b942', '#3fa46a', '#4a90c2', '#e8e3d5'];
     ctx.lineWidth = 2.4;
