@@ -54,25 +54,28 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ctx.translate(x, bodyY);
   ctx.rotate(lean * 0.4);
 
-  // tail fan — layered autumn feathers behind the body
-  const fan = [-0.95, -0.62, -0.3, 0, 0.3];
-  const fanCols = ['#b84a2b', '#d97b29', '#e8a13a', '#d97b29', '#b84a2b'];
+  // tail fan — a big layered autumn fan: the turkey's hero silhouette
+  const fan = [-1.15, -0.86, -0.57, -0.28, 0, 0.28, 0.55];
+  const fanCols = ['#a03d20', '#b84a2b', '#d97b29', '#e8a13a', '#d97b29', '#b84a2b', '#a03d20'];
   fan.forEach((a, i) => {
     ctx.save();
     ctx.translate(-20, 2);
     ctx.rotate(a - 0.5);
     ctx.fillStyle = fanCols[i];
-    ellipse(ctx, -16, 0, 24, 8.5);
+    ellipse(ctx, -19, 0, 29, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(46,26,12,0.35)';
     ctx.lineWidth = 1.8;
     ctx.stroke();
     ctx.beginPath(); // feather shaft line
-    ctx.moveTo(2, 0); ctx.lineTo(-34, 0);
+    ctx.moveTo(2, 0); ctx.lineTo(-40, 0);
     ctx.strokeStyle = 'rgba(46,26,12,0.28)';
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,230,160,0.85)';
-    ellipse(ctx, -30, 0, 7, 5);
+    ctx.fillStyle = 'rgba(255,230,160,0.9)';
+    ellipse(ctx, -36, 0, 8, 5.8);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(46,26,12,0.35)';
+    ellipse(ctx, -36, 0, 2.6, 2);
     ctx.fill();
     ctx.restore();
   });
@@ -151,6 +154,10 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ctx.lineTo(45, -24);
   ctx.closePath();
   ctx.fill();
+  // cheek blush — a storybook turkey, not a diagram
+  ctx.fillStyle = 'rgba(240,110,80,0.45)';
+  ellipse(ctx, 31, -24, 5.5, 3.8);
+  ctx.fill();
   // eye — wide and worried
   ctx.fillStyle = '#fff';
   ellipse(ctx, 38, -32, 4.6, 4.6);
@@ -159,6 +166,79 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ellipse(ctx, 39.5, -32, 2.3, 2.3);
   ctx.fill();
 
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- Bram's dog
+// Biscuit: a small farm dog who runs with the farmer — all enthusiasm, no plan.
+// (x, y) is the dog's ground anchor, facing right.
+export function drawDog(ctx, x, y, o = {}) {
+  const run = o.runPhase || 0;
+  const bob = Math.abs(Math.sin(run)) * 3.4;
+  const top = y - 34 - bob;
+  ctx.save();
+  ctx.translate(x, top);
+  // tail — wagging hard
+  ctx.strokeStyle = '#8a5a2b';
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-20, 8);
+  ctx.quadraticCurveTo(-30, 2 + Math.sin(run * 1.7) * 4, -32, -6 + Math.sin(run * 1.7) * 5);
+  ctx.stroke();
+  // legs
+  ctx.strokeStyle = '#7c4f22';
+  ctx.lineWidth = 4.5;
+  const l1 = Math.sin(run) * 9;
+  const l2 = Math.sin(run + Math.PI) * 9;
+  ctx.beginPath();
+  ctx.moveTo(-11, 20); ctx.lineTo(-11 + l1, 32 + bob * 0.3);
+  ctx.moveTo(10, 20); ctx.lineTo(10 + l2, 32 + bob * 0.3);
+  ctx.stroke();
+  // body
+  ctx.fillStyle = '#a06a30';
+  ellipse(ctx, 0, 10, 23, 12.5);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.fillStyle = '#8a5a2b';
+  ellipse(ctx, -6, 6, 12, 7);
+  ctx.fill();
+  // head + floppy ear + snout
+  ctx.fillStyle = '#a06a30';
+  ellipse(ctx, 22, 0, 11.5, 9.5);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+  ctx.stroke();
+  ctx.fillStyle = '#7c4f22';
+  ellipse(ctx, 17, 2, 5.5, 9);
+  ctx.fill();
+  ctx.fillStyle = '#bd8140';
+  ellipse(ctx, 31, 3, 6.5, 4.6);
+  ctx.fill();
+  ctx.fillStyle = '#2b1a0e';
+  ellipse(ctx, 36.5, 1.5, 2.6, 2.2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ellipse(ctx, 24, -3, 3.4, 3.4);
+  ctx.fill();
+  ctx.fillStyle = PAL.ink;
+  ellipse(ctx, 25.2, -3, 1.7, 1.7);
+  ctx.fill();
+  // tongue out, running happy
+  ctx.fillStyle = '#e06a7a';
+  ctx.beginPath();
+  ctx.moveTo(30, 7);
+  ctx.quadraticCurveTo(34, 12, 30.5, 13.5);
+  ctx.quadraticCurveTo(27.5, 11, 28, 6.5);
+  ctx.closePath(); ctx.fill();
+  // red collar
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 3.6;
+  ctx.beginPath();
+  ctx.moveTo(14, 6); ctx.lineTo(19, 11);
+  ctx.stroke();
   ctx.restore();
 }
 

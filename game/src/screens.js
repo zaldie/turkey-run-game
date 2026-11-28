@@ -1,7 +1,7 @@
 // No Gravy Tonight! — title and end screens, drawn over the game's own world render.
 
 import { GROUND_Y, H, RUN_LENGTH, W } from './config.js';
-import { PAL, drawFarmer, drawPardonGate, drawTurkey, ellipse, rr } from './art.js';
+import { PAL, drawDog, drawFarmer, drawPardonGate, drawTurkey, ellipse, rr } from './art.js';
 import { bubble } from './render.js';
 
 function bigPanel(ctx, x, y, wdt, hgt) {
@@ -14,9 +14,14 @@ function bigPanel(ctx, x, y, wdt, hgt) {
 }
 
 export function drawTitle(ctx, w, save) {
-  // posed chase at the bottom of the farm scene
-  drawTurkey(ctx, 330, GROUND_Y, { runPhase: w.t * 12.5, t: w.t });
+  // posed chase at the bottom of the farm scene — the turkey a touch larger than life
+  ctx.save();
+  ctx.translate(330, GROUND_Y);
+  ctx.scale(1.16, 1.16);
+  drawTurkey(ctx, 0, 0, { runPhase: w.t * 12.5, t: w.t });
+  ctx.restore();
   drawFarmer(ctx, 128, GROUND_Y, { runPhase: w.t * 11 });
+  drawDog(ctx, 226, GROUND_Y, { runPhase: w.t * 15 + 1 });
 
   bigPanel(ctx, 197, 30, 630, 302);
   // badge
@@ -116,7 +121,7 @@ function statGrid(ctx, w, cx, y) {
     ['SCORE', Math.floor(w.score).toLocaleString('en-US')],
     ['DISTANCE', `${Math.min(RUN_LENGTH, Math.floor(w.distance))}m`],
     ['CORN', `${w.stats.corn}`],
-    ['NEAR MISSES', `${w.stats.nearMiss}`],
+    ['CLOSE CALLS', `${w.stats.nearMiss}`],
     ['BEST COMBO', `×${w.stats.bestCombo}`],
     ['FEATHERS LEFT', `${Math.max(0, w.lives)}`],
   ];

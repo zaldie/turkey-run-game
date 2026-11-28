@@ -264,7 +264,7 @@ export function update(w, dt, input, events) {
       e.x -= 265 * dt; // knives fly against the run
       if (!e.passed && sx < TURKEY_X - 30) {
         e.passed = true;
-        if (!e.hitDone) { w.score += SCORE_NEAR_MISS; w.stats.nearMiss += 1; floater(w, TURKEY_X, tk.y - 100, `NEAR MISS +${SCORE_NEAR_MISS}`, '#aee6ff'); events.push('near'); }
+        if (!e.hitDone) { w.score += SCORE_NEAR_MISS; w.stats.nearMiss += 1; floater(w, TURKEY_X, tk.y - 100, `CLOSE CALL +${SCORE_NEAR_MISS}`, '#aee6ff'); events.push('near'); }
       }
       if (!e.hitDone && overlaps(tk, sx - 8, 16, e.y - 6, 52)) { e.hitDone = true; hitTurkey(w, 'SLICED!'); events.push('hit'); }
       continue;
@@ -291,7 +291,7 @@ export function update(w, dt, input, events) {
       // hanging blade: deadly unless the turkey slides beneath it
       if (!e.passed && sx < TURKEY_X - 30) {
         e.passed = true;
-        if (!e.hitDone) { w.score += SCORE_NEAR_MISS; w.stats.nearMiss += 1; floater(w, TURKEY_X, tk.y - 100, `NEAR MISS +${SCORE_NEAR_MISS}`, '#aee6ff'); events.push('near'); }
+        if (!e.hitDone) { w.score += SCORE_NEAR_MISS; w.stats.nearMiss += 1; floater(w, TURKEY_X, tk.y - 100, `CLOSE CALL +${SCORE_NEAR_MISS}`, '#aee6ff'); events.push('near'); }
       }
       if (!e.hitDone && !tk.sliding && overlaps(tk, sx - 6, 12, GROUND_Y - 118, 74)) { e.hitDone = true; hitTurkey(w, 'SHAVED!'); events.push('hit'); }
       continue;
@@ -318,7 +318,7 @@ export function update(w, dt, input, events) {
     }
     if (!e.passed && sx + hw < TURKEY_X - 30) {
       e.passed = true;
-      if (!e.hitDone && e.type !== 'oven') { w.score += SCORE_NEAR_MISS; w.stats.nearMiss += 1; floater(w, TURKEY_X, tk.y - 100, `NEAR MISS +${SCORE_NEAR_MISS}`, '#aee6ff'); events.push('near'); }
+      if (!e.hitDone && e.type !== 'oven') { w.score += SCORE_NEAR_MISS; w.stats.nearMiss += 1; floater(w, TURKEY_X, tk.y - 100, `CLOSE CALL +${SCORE_NEAR_MISS}`, '#aee6ff'); events.push('near'); }
     }
     if (!e.hitDone && overlaps(tk, sx, hw, hy, hh)) { e.hitDone = true; hitTurkey(w, e.type === 'pin' ? 'FLATTENED!' : 'CRASHED!'); events.push('hit'); }
   }

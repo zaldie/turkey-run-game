@@ -43,7 +43,7 @@ export function makeShotWorld(kind) {
     w.scroll = w.distance * 9;
     w.score = 4310;
     w.lives = 2;
-    w.catch = 52;
+    w.catch = 38;
     w.zoneIdx = 2;
     w.combo = 6;
     w.decoys = 1;
@@ -52,13 +52,13 @@ export function makeShotWorld(kind) {
     w.farmer.runPhase = 8.4;
     w.entities = [
       { type: 'oven', x: w.scroll + 560, flame: 0.92, phase: 0.6 },
-      { type: 'knifeFly', x: w.scroll + 430, y: GROUND_Y - 102 },
+      { type: 'knifeFly', x: w.scroll + 468, y: GROUND_Y - 102 },
       { type: 'pin', x: w.scroll + 756, rot: 2.2 },
       { type: 'corn', x: w.scroll + 660, y: GROUND_Y - 148, taken: false },
       { type: 'corn', x: w.scroll + 708, y: GROUND_Y - 168, taken: false },
       { type: 'corn', x: w.scroll + 756, y: GROUND_Y - 148, taken: false },
     ];
-    w.floaters = [{ x: TURKEY_X + 16, y: GROUND_Y - 196, text: 'NEAR MISS +100', col: '#aee6ff', t: 0.25 }];
+    w.floaters = [{ x: TURKEY_X + 16, y: GROUND_Y - 196, text: 'CLOSE CALL +100', col: '#aee6ff', t: 0.25 }];
     return w;
   }
   if (kind === 'end') {

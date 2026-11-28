@@ -2,7 +2,7 @@
 
 import { GROUND_Y, H, RUN_LENGTH, W, ZONES, zoneAt } from './config.js';
 import {
-  PAL, drawBarrel, drawBarnBuilding, drawCorn, drawCrates, drawFarmer, drawFeatherPickup,
+  PAL, drawBarrel, drawBarnBuilding, drawCorn, drawCrates, drawDog, drawFarmer, drawFeatherPickup,
   drawFenceHazard, drawFenceRun, drawHayBale, drawKnife, drawLantern, drawMud, drawOven,
   drawPardonGate, drawPot, drawPumpkin, drawRollingPin, drawTree, drawTurkey, ellipse, rr,
 } from './art.js';
@@ -247,6 +247,37 @@ function drawKitchenBg(ctx, w) {
   for (let y = 60; y < 340; y += 54) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
+  // wallpaper diamonds above the tile line — grandma's kitchen, properly papered
+  ctx.strokeStyle = 'rgba(255,240,220,0.13)';
+  ctx.lineWidth = 1.4;
+  for (let row = 0; row < 3; row++) {
+    const dy = 84 + row * 44;
+    const doff = (w.scroll * 0.3) % 52 + (row % 2) * 26;
+    for (let x = -52; x < W + 52; x += 52) {
+      const dx = x - doff;
+      ctx.beginPath();
+      ctx.moveTo(dx, dy - 8); ctx.lineTo(dx + 8, dy); ctx.lineTo(dx, dy + 8); ctx.lineTo(dx - 8, dy);
+      ctx.closePath(); ctx.stroke();
+    }
+  }
+  // teal wall cabinets with brass knobs (parallax 0.65)
+  const cabOff = w.scroll * 0.65;
+  for (let tile = Math.floor(cabOff / 470) - 1; tile < Math.floor(cabOff / 470) + 4; tile++) {
+    const sx = tile * 470 - cabOff + 60;
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    rr(ctx, sx + 4, 158, 132, 78, 5); ctx.fill();
+    ctx.fillStyle = '#2e6f6a';
+    rr(ctx, sx, 150, 132, 78, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,50,48,0.8)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(sx + 7, 157, 54, 64);
+    ctx.strokeRect(sx + 71, 157, 54, 64);
+    ctx.fillStyle = '#e8c35a';
+    ellipse(ctx, sx + 55, 190, 3.2, 3.2); ctx.fill();
+    ellipse(ctx, sx + 77, 190, 3.2, 3.2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(sx + 10, 160, 20, 58);
+  }
   // hanging rail with utensils & pans (parallax 0.5)
   ctx.fillStyle = '#5d3423';
   ctx.fillRect(0, 96, W, 8);
@@ -382,6 +413,8 @@ export function drawWorld(ctx, w) {
   // farmer — always on the turkey's tail (title/end screens pose their own cast)
   const fx = farmerScreenX(w);
   if (w.state === 'play') {
+    // Biscuit the dog runs ahead of Bram, tongue out
+    drawDog(ctx, fx + 96, GROUND_Y, { runPhase: w.farmer.runPhase * 1.35 + 1 });
     if (w.farmer.decoyT > 0) {
       drawFarmer(ctx, fx, GROUND_Y, { runPhase: 2.2 });
       drawCorn(ctx, fx + 52, GROUND_Y - 14, w.t);
@@ -442,6 +475,12 @@ export function drawWorld(ctx, w) {
     ctx.fillText(f.text, f.x, f.y);
   }
   ctx.globalAlpha = 1;
+
+  // incoming-knife alert — a flying blade on screen right is worth shouting about
+  if (w.state === 'play') {
+    const knife = w.entities.find((e) => e.type === 'knifeFly' && e.x - w.scroll > TURKEY_X - 10);
+    if (knife) chip(ctx, W / 2, 100, '⚠ KNIFE INCOMING!', '#b03a2e');
+  }
 
   if (tk.hurtT > 0) {
     const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.36, W / 2, H / 2, H * 0.78);
