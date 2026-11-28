@@ -905,8 +905,24 @@ export function drawPot(ctx, x, y) {
   ctx.lineTo(x + 15, y + 26);
   ctx.quadraticCurveTo(x, y + 32, x - 15, y + 26);
   ctx.closePath(); ctx.fill();
+  // a lit edge down the left so the iron reads round, not flat
+  ctx.fillStyle = 'rgba(255,255,255,0.20)';
+  ctx.beginPath();
+  ctx.moveTo(x - 17, y + 2);
+  ctx.lineTo(x - 9, y + 2);
+  ctx.lineTo(x - 11, y + 24);
+  ctx.quadraticCurveTo(x - 15, y + 22, x - 17, y + 2);
+  ctx.closePath(); ctx.fill();
+  // side handles
+  ctx.strokeStyle = '#3d3d44';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x - 21, y + 9, 5, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + 21, y + 9, 5, Math.PI * 1.5, Math.PI * 0.5); ctx.stroke();
+  // rim + dark interior + lid handle
   ctx.fillStyle = '#3d3d44';
   ctx.fillRect(x - 23, y - 5, 46, 6);
+  ctx.fillStyle = '#232329';
+  ellipse(ctx, x, y - 2, 19, 3.2); ctx.fill();
   ctx.strokeStyle = '#3d3d44';
   ctx.lineWidth = 3.5;
   ctx.beginPath(); ctx.arc(x, y - 6, 7, Math.PI, 0); ctx.stroke();

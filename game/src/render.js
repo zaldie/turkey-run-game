@@ -524,7 +524,20 @@ function drawEntity(ctx, w, e) {
     case 'crates': drawCrates(ctx, sx, GROUND_Y); break;
     case 'pin': drawRollingPin(ctx, sx + 28, GROUND_Y, e.rot || 0); break;
     case 'oven': drawOven(ctx, sx, GROUND_Y, e.flame || 0, w.t); break;
-    case 'pot': if (!e.landed || e.y >= GROUND_Y - 32) drawPot(ctx, sx, Math.min(e.y, GROUND_Y - 30)); break;
+    case 'pot': {
+      // telegraphs: a waiting pot peeks over the top edge, and a falling one
+      // throws a growing shadow on the floor — it used to arrive unannounced
+      if (e.falling && !e.landed) {
+        const p = Math.max(0, Math.min(1, e.y / (GROUND_Y - 30)));
+        ctx.fillStyle = `rgba(30,14,4,${0.10 + p * 0.22})`;
+        ellipse(ctx, sx, GROUND_Y + 9, 10 + p * 17, 4 + p * 2.5); ctx.fill();
+      }
+      if (!e.landed || e.y >= GROUND_Y - 32) {
+        const dy = (e.falling || e.landed) ? Math.min(e.y, GROUND_Y - 30) : Math.max(e.y, -16);
+        drawPot(ctx, sx, dy);
+      }
+      break;
+    }
     case 'knifeFly': drawKnife(ctx, sx, e.y, Math.PI / 2 + Math.sin(w.t * 30) * 0.08, 1.05); break;
     case 'knifeHang': {
       ctx.strokeStyle = 'rgba(30,18,8,0.85)';
