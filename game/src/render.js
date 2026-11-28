@@ -53,6 +53,25 @@ function drawFarm(ctx, w, alpha) {
   }
   ctx.lineTo(W, GROUND_Y);
   ctx.closePath(); ctx.fill();
+  // hill contour line + a second, fainter ridge behind the fence line
+  ctx.strokeStyle = 'rgba(70,26,18,0.5)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += 32) {
+    const wx = x + w.scroll * 0.12;
+    const hy = GROUND_Y - 118 - Math.sin(wx * 0.004) * 34 - Math.sin(wx * 0.0013) * 22;
+    if (x === 0) ctx.moveTo(x, hy); else ctx.lineTo(x, hy);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(70,26,18,0.28)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let x = 0; x <= W; x += 32) {
+    const wx = x + w.scroll * 0.12;
+    const hy = GROUND_Y - 88 - Math.sin(wx * 0.004 + 2) * 26 - Math.sin(wx * 0.0013) * 16;
+    if (x === 0) ctx.moveTo(x, hy); else ctx.lineTo(x, hy);
+  }
+  ctx.stroke();
   // mid layer: fence line + trees + the barn, parallax 0.45
   const mid = w.scroll * 0.45;
   ctx.fillStyle = '#8a4a2e';
@@ -105,6 +124,13 @@ function drawGround(ctx, w, base, dark, light, kind) {
     const idx = Math.floor((w.scroll + x) / tileW);
     const h1 = hash(idx * 7 + 2);
     if (kind === 'farm') {
+      // wheel-rut lines of the farm track, scrolling with the ground
+      ctx.strokeStyle = 'rgba(62,38,16,0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - off, GROUND_Y + 26); ctx.lineTo(x - off + tileW, GROUND_Y + 26);
+      ctx.moveTo(x - off, GROUND_Y + 78); ctx.lineTo(x - off + tileW, GROUND_Y + 78);
+      ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,0.13)';
       ellipse(ctx, x - off + 20 + h1 * 70, GROUND_Y + 34 + h1 * 40, 15 + h1 * 12, 4.5); ctx.fill();
       ctx.strokeStyle = '#5f7a2e';
@@ -119,6 +145,14 @@ function drawGround(ctx, w, base, dark, light, kind) {
       ctx.fillRect(x - off, GROUND_Y, 3, H - GROUND_Y);
       ctx.fillStyle = 'rgba(255,255,255,0.05)';
       ctx.fillRect(x - off + 3, GROUND_Y, 2, H - GROUND_Y);
+      // plank grain: two short wavy strokes per board
+      ctx.strokeStyle = kind === 'barn' ? 'rgba(46,26,8,0.35)' : 'rgba(30,12,6,0.3)';
+      ctx.lineWidth = 1.4;
+      const gy1 = GROUND_Y + 30 + h1 * 46;
+      ctx.beginPath();
+      ctx.moveTo(x - off + 12 + h1 * 30, gy1);
+      ctx.quadraticCurveTo(x - off + 34 + h1 * 30, gy1 + 3, x - off + 58 + h1 * 26, gy1);
+      ctx.stroke();
     }
   }
 }
@@ -139,6 +173,12 @@ function drawBarnBg(ctx, w) {
   ctx.fillStyle = '#3a2110';
   ctx.fillRect(0, 64, W, 20);
   ctx.fillRect(0, 300, W, 14);
+  // nail heads along the beams
+  ctx.fillStyle = 'rgba(220,190,140,0.5)';
+  for (let x = 26; x < W; x += 86) {
+    ellipse(ctx, x, 74, 2.2, 2.2); ctx.fill();
+    ellipse(ctx, x + 40, 307, 2, 2); ctx.fill();
+  }
   // windows with dusty light shafts
   for (let i = 0; i < 3; i++) {
     const wx = 130 + i * 330 - (w.scroll * 0.2 % 330);
@@ -261,6 +301,11 @@ function drawKitchenBg(ctx, w) {
   ctx.lineWidth = 6;
   ctx.strokeRect(wx, 120, 92, 110);
   ctx.beginPath(); ctx.moveTo(wx + 46, 120); ctx.lineTo(wx + 46, 230); ctx.moveTo(wx, 175); ctx.lineTo(wx + 92, 175); ctx.stroke();
+  // baseboard line where wall meets floor
+  ctx.fillStyle = '#4c2718';
+  ctx.fillRect(0, GROUND_Y - 12, W, 12);
+  ctx.fillStyle = 'rgba(255,220,180,0.25)';
+  ctx.fillRect(0, GROUND_Y - 12, W, 2.5);
   drawGround(ctx, w, '#6e3b2a', '#5d3423', '#8a4a30', 'kitchen');
   // checker strip at the floor line
   const chkOff = w.scroll % 44;

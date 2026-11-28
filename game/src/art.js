@@ -64,6 +64,13 @@ export function drawTurkey(ctx, x, y, o = {}) {
     ctx.fillStyle = fanCols[i];
     ellipse(ctx, -16, 0, 24, 8.5);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath(); // feather shaft line
+    ctx.moveTo(2, 0); ctx.lineTo(-34, 0);
+    ctx.strokeStyle = 'rgba(46,26,12,0.28)';
+    ctx.stroke();
     ctx.fillStyle = 'rgba(255,230,160,0.85)';
     ellipse(ctx, -30, 0, 7, 5);
     ctx.fill();
@@ -87,12 +94,23 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ctx.fillStyle = hurt ? '#a03d2a' : PAL.turkeyBody;
   ellipse(ctx, 0, 0, 30, 21);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.4)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = 'rgba(0,0,0,0.13)';
   ellipse(ctx, -4, 8, 24, 12);
   ctx.fill();
   ctx.fillStyle = hurt ? '#b84a30' : PAL.turkeyDark;
   ellipse(ctx, 4, -4, 20, 13);
   ctx.fill();
+  // feather scallop lines across the back
+  ctx.strokeStyle = 'rgba(46,26,12,0.30)';
+  ctx.lineWidth = 1.7;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(-8 + i * 11, -2 + (i % 2) * 5, 7.5, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  }
 
   // wing — flaps hard while gliding
   ctx.save();
@@ -116,6 +134,9 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ctx.fillStyle = '#7a4a21';
   ellipse(ctx, 36, -29, 11.5, 10);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.4)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
   // snood + wattle
   ctx.fillStyle = '#d63c2f';
   ellipse(ctx, 40, -20, 4.5, 8);
@@ -169,10 +190,20 @@ export function drawFarmer(ctx, x, y, o = {}) {
   // torso — red plaid shirt + denim overalls bib
   ctx.fillStyle = PAL.farmerShirt;
   rr(ctx, -19, 26, 42, 56, 9); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.45)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = 'rgba(0,0,0,0.16)';
   for (let i = 0; i < 3; i++) { ctx.fillRect(-19, 36 + i * 15, 42, 3); }
+  ctx.fillStyle = 'rgba(255,255,255,0.13)'; // plaid verticals
+  for (let i = 0; i < 3; i++) { ctx.fillRect(-12 + i * 13, 27, 3, 54); }
   ctx.fillStyle = PAL.farmerDenim;
   rr(ctx, -13, 46, 30, 36, 5); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,220,150,0.55)'; // stitch lines on the bib
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(-10, 49, 24, 30);
+  ctx.setLineDash([]);
   ctx.fillStyle = '#f1c40f';
   ellipse(ctx, -6, 54, 2.6, 2.6); ctx.fill();
   ellipse(ctx, 10, 54, 2.6, 2.6); ctx.fill();
@@ -250,6 +281,15 @@ export function drawTree(ctx, x, gy, s = 1, hue = 0) {
   ellipse(ctx, 4, -132, 30, 24); ctx.fill();
   ctx.fillStyle = 'rgba(255,220,150,0.5)';
   ellipse(ctx, -14, -126, 15, 10); ctx.fill();
+  // canopy texture — soft scallop lines so the crown reads as leaves, not a blob
+  ctx.strokeStyle = 'rgba(90,40,14,0.35)';
+  ctx.lineWidth = 2;
+  const arcs = [[-26, -108, 13], [8, -96, 15], [30, -122, 11], [-6, -140, 12], [-38, -88, 9]];
+  for (const [ax, ay, ar] of arcs) {
+    ctx.beginPath();
+    ctx.arc(ax, ay, ar, Math.PI * 0.1, Math.PI * 0.75);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -262,6 +302,13 @@ export function drawPumpkin(ctx, x, gy, s = 1) {
   ctx.fillStyle = '#c65f16';
   ellipse(ctx, -9, -13, 12, 13); ctx.fill();
   ellipse(ctx, 9, -13, 12, 13); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,52,8,0.5)';
+  ctx.lineWidth = 1.8;
+  for (const rx of [-13, 0, 13]) {
+    ctx.beginPath();
+    ctx.arc(rx * 0.4, -13, Math.abs(rx) + 8, Math.PI * 0.25, Math.PI * 0.75);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#5f7a2e';
   rr(ctx, -2.5, -30, 5, 7, 2); ctx.fill();
   ctx.restore();
@@ -273,6 +320,15 @@ export function drawFenceRun(ctx, x, gy, w) {
   ctx.fillStyle = PAL.wood;
   ctx.fillRect(x - 4, gy - 46, w + 8, 8);
   ctx.fillRect(x - 4, gy - 24, w + 8, 8);
+  // wood grain lines along the rails
+  ctx.strokeStyle = 'rgba(62,38,16,0.45)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(x - 4, gy - 42.5);
+  for (let gx = x; gx < x + w; gx += 58) ctx.quadraticCurveTo(gx + 20, gy - 44 + ((gx * 7) % 3), gx + 46, gy - 42.5);
+  ctx.moveTo(x - 4, gy - 20.5);
+  for (let gx = x; gx < x + w; gx += 58) ctx.quadraticCurveTo(gx + 20, gy - 22 + ((gx * 5) % 3), gx + 46, gy - 20.5);
+  ctx.stroke();
 }
 
 // A red barn front with a white-cross door — the farm's anchor building.
@@ -355,6 +411,19 @@ export function drawHayBale(ctx, x, gy, big = false) {
   }
   ctx.fillStyle = 'rgba(255,240,190,0.65)';
   rr(ctx, x + 5, gy - h + 5, w - 10, 9, 4); ctx.fill();
+  // loose straw strands + outline
+  ctx.strokeStyle = 'rgba(140,95,20,0.65)';
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 6; i++) {
+    const sx = x + 7 + i * (w - 16) / 5;
+    ctx.beginPath();
+    ctx.moveTo(sx, gy - h + 10 + (i % 3) * 9);
+    ctx.lineTo(sx + 9, gy - h + 15 + (i % 3) * 9);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(90,58,12,0.5)';
+  ctx.lineWidth = 2;
+  rr(ctx, x, gy - h, w, h, 12); ctx.stroke();
 }
 
 export function drawMud(ctx, x, gy, w) {
@@ -364,12 +433,28 @@ export function drawMud(ctx, x, gy, w) {
   ellipse(ctx, x + w / 2 - 8, gy + 2, w / 3, 6); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
   ellipse(ctx, x + w / 2 - 16, gy + 1, 16, 3); ctx.fill();
+  ctx.strokeStyle = 'rgba(30,18,6,0.5)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2 + 12, gy + 3, 13, 3.4, 0, Math.PI * 0.2, Math.PI * 1.1);
+  ctx.stroke();
 }
 
 export function drawBarrel(ctx, x, gy) {
   ctx.fillStyle = '#8a5a30';
   rr(ctx, x, gy - 52, 40, 52, 8); ctx.fill();
-  ctx.fillStyle = '#6e4520';
+  ctx.strokeStyle = 'rgba(46,26,12,0.5)';
+  ctx.lineWidth = 2;
+  rr(ctx, x, gy - 52, 40, 52, 8); ctx.stroke();
+  ctx.strokeStyle = 'rgba(62,38,16,0.4)';
+  ctx.lineWidth = 1.4;
+  for (const gx of [x + 14, x + 26]) {
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - 49);
+    ctx.quadraticCurveTo(gx + 2, gy - 26, gx, gy - 3);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#4c3320';
   ctx.fillRect(x, gy - 40, 40, 5);
   ctx.fillRect(x, gy - 16, 40, 5);
   ctx.fillStyle = 'rgba(255,235,200,0.35)';
@@ -435,6 +520,14 @@ export function drawOven(ctx, x, gy, flame, t) {
   }
   ctx.fillStyle = '#888';
   rr(ctx, x + 12, gy - 72, 62, 6, 3); ctx.fill(); // handle
+  // panel seams + rivets so the iron reads as built, not pasted
+  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+  ctx.lineWidth = 1.6;
+  rr(ctx, x + 3, gy - 104, 80, 100, 7); ctx.stroke();
+  ctx.fillStyle = '#8f8f99';
+  for (const [rx, ry] of [[10, -100], [76, -100], [10, -10], [76, -10]]) {
+    ellipse(ctx, x + rx, gy + ry, 2.2, 2.2); ctx.fill();
+  }
 }
 
 // A carving knife, drawn pointing down-left in flight. angle in radians.
@@ -535,8 +628,18 @@ export function drawPardonGate(ctx, x, gy, t) {
   ctx.fillStyle = '#f4ead2';
   ctx.fillRect(x, gy - 176, 14, 176);
   ctx.fillRect(x + 118, gy - 176, 14, 176);
+  ctx.strokeStyle = 'rgba(120,95,50,0.55)';
+  ctx.lineWidth = 1.5;
+  for (const px of [x + 7, x + 125]) {
+    ctx.beginPath();
+    ctx.moveTo(px, gy - 168);
+    ctx.quadraticCurveTo(px + 2.5, gy - 90, px, gy - 10);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#e3d3ac';
   ctx.fillRect(x - 6, gy - 190, 144, 16);
+  ctx.strokeStyle = 'rgba(120,95,50,0.6)';
+  ctx.strokeRect(x - 6, gy - 190, 144, 16);
   // bunting
   const cols = ['#b03a2e', '#f4ead2', '#2e5f8a'];
   for (let i = 0; i < 6; i++) {
