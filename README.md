@@ -14,9 +14,12 @@ One continuous chase across three zones to the **Pardon Gate**:
 2. **Lantern Barn** — barrels, crates and carving knives hanging in the lantern light
 3. **425°F Kitchen** — an oven that bursts flame on a timer, flying knives, rolling pins, falling pots
 
-Farmer Bram is always on your tail. His grip (the catch meter) tightens every time you
+Farmer Bram is always on your tail — and so is **Biscuit**, his small farm dog, all
+enthusiasm and no plan. Bram's grip (the catch meter) tightens every time you
 crash, slice yourself, or slog through mud — and loosens while you run clean, hide in
-the hay, or toss him a corn decoy. Lose all your feathers, or let his grip fill, and
+the hay, or toss him a corn decoy. A flying carving knife gets an on-screen
+**KNIFE INCOMING!** warning, and clean passes pay out **CLOSE CALL** bonuses.
+Lose all your feathers, or let his grip fill, and
 dinner is served. Reach the gate and you are **PARDONED!**
 
 ## Moves
@@ -27,8 +30,10 @@ dinner is served. Reach the gate and you are **PARDONED!**
 - **K** — toss a corn decoy (Bram stops to stare; his grip slips)
 - **M** — mute · **R** — run again
 
-Corn scores points and builds your combo; clean passes earn near-miss bonuses;
-a golden feather gives a life back. Best score and escape count persist.
+Corn scores points and builds your combo; a golden feather gives a life back.
+Best score and escape count persist. The art is storybook-flat with warm shading,
+contact shadows and a cinematic vignette — a scarecrow watches the farmyard,
+horseshoes hang in the barn, and the kitchen oven breathes real steam.
 
 ## Tech
 

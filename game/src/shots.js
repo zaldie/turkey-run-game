@@ -28,6 +28,7 @@ export function makeShotWorld(kind) {
     w.farmer.runPhase = 5.2;
     w.entities = [
       { type: 'barrel', x: w.scroll + 452 },
+      { type: 'hay', x: w.scroll + 566, w: 84 },
       { type: 'knifeHang', x: w.scroll + 700 },
       { type: 'crates', x: w.scroll + 892 },
       { type: 'corn', x: w.scroll + 566, y: GROUND_Y - 168, taken: false },

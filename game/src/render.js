@@ -4,8 +4,31 @@ import { GROUND_Y, H, RUN_LENGTH, W, ZONES, zoneAt } from './config.js';
 import {
   PAL, drawBarrel, drawBarnBuilding, drawCorn, drawCrates, drawDog, drawFarmer, drawFeatherPickup,
   drawFenceHazard, drawFenceRun, drawHayBale, drawKnife, drawLantern, drawMud, drawOven,
-  drawPardonGate, drawPot, drawPumpkin, drawRollingPin, drawTree, drawTurkey, ellipse, rr,
+  drawPardonGate, drawPot, drawPumpkin, drawRollingPin, drawScarecrow, drawTree, drawTurkey, ellipse, rr,
 } from './art.js';
+
+// one corn stalk of the farm's mid-band rows: stem, two leaves, one ripe cob
+function drawCornStalk(ctx, x, gy, s) {
+  ctx.strokeStyle = '#5f7a2e';
+  ctx.lineWidth = 3.4 * s;
+  ctx.beginPath();
+  ctx.moveTo(x, gy);
+  ctx.quadraticCurveTo(x + 3 * s, gy - 40 * s, x, gy - 78 * s);
+  ctx.stroke();
+  ctx.lineWidth = 2.4 * s;
+  ctx.beginPath();
+  ctx.moveTo(x, gy - 34 * s);
+  ctx.quadraticCurveTo(x - 16 * s, gy - 44 * s, x - 20 * s, gy - 30 * s);
+  ctx.moveTo(x + 1, gy - 52 * s);
+  ctx.quadraticCurveTo(x + 16 * s, gy - 62 * s, x + 21 * s, gy - 48 * s);
+  ctx.stroke();
+  ctx.fillStyle = '#e8a13a';
+  ellipse(ctx, x + 6 * s, gy - 58 * s, 4.6 * s, 8.5 * s);
+  ctx.fill();
+  ctx.fillStyle = '#7a9a3d';
+  ellipse(ctx, x + 6 * s, gy - 50 * s, 4.4 * s, 5 * s);
+  ctx.fill();
+}
 import { TURKEY_X, farmerScreenX } from './world.js';
 
 // deterministic decoration from a world-tile index (no flicker between frames)
@@ -81,6 +104,14 @@ function drawFarm(ctx, w, alpha) {
   ctx.fillRect(0, GROUND_Y - 64, W, 64);
   const barnOff = ((Math.floor(mid / 1400)) * 1400 - mid) + 620;
   drawBarnBuilding(ctx, barnOff, GROUND_Y - 58, 0.92);
+  drawScarecrow(ctx, barnOff - 300, GROUND_Y - 56);
+  // corn rows in the mid band — this is a working farm, not a stage set
+  for (let tile = Math.floor(mid / 150) - 1; tile < Math.floor(mid / 150) + 9; tile++) {
+    if (hash(tile * 7 + 3) < 0.45) continue;
+    const sx = tile * 150 - mid + hash(tile * 11) * 60;
+    drawCornStalk(ctx, sx, GROUND_Y - 54, 0.9 + hash(tile * 13) * 0.5);
+    drawCornStalk(ctx, sx + 22, GROUND_Y - 54, 0.7 + hash(tile * 17) * 0.4);
+  }
   for (let tile = Math.floor(mid / 210) - 1; tile < Math.floor(mid / 210) + 7; tile++) {
     const sx = tile * 210 - mid;
     const h = hash(tile * 3 + 1);
@@ -532,6 +563,13 @@ export function drawWorld(ctx, w) {
     if (knife) chip(ctx, W / 2, 100, '⚠ KNIFE INCOMING!', '#b03a2e');
   }
 
+  // permanent cinematic vignette — very subtle, just enough to seat the scene
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.52, W / 2, H / 2, H * 0.98);
+  vg.addColorStop(0, 'rgba(20,6,0,0)');
+  vg.addColorStop(1, 'rgba(20,6,0,0.20)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+
   if (tk.hurtT > 0) {
     const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.36, W / 2, H / 2, H * 0.78);
     v.addColorStop(0, 'rgba(160,20,10,0)');
@@ -569,8 +607,14 @@ export function chip(ctx, x, y, text, bg) {
 // ------------------------------------------------------------------ HUD
 
 function panel(ctx, x, y, wdt, hgt) {
+  ctx.fillStyle = 'rgba(10,4,0,0.35)'; // drop shadow — panels float over the scene
+  rr(ctx, x + 3, y + 5, wdt, hgt, 12);
+  ctx.fill();
   ctx.fillStyle = 'rgba(24,12,6,0.78)';
   rr(ctx, x, y, wdt, hgt, 12);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,230,180,0.10)'; // top sheen
+  rr(ctx, x + 2, y + 2, wdt - 4, 13, 6);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,214,140,0.4)';
   ctx.lineWidth = 1.5;
@@ -633,6 +677,18 @@ export function drawHUD(ctx, w, muted) {
     ctx.font = 'bold 9px system-ui, sans-serif';
     ctx.fillText(['FARM', 'BARN', 'KITCHEN'][i], segX + segW / 2, 58);
   }
+  // the turkey's own head marks its progress along the bar
+  const frac = Math.max(0, Math.min(1, w.distance / RUN_LENGTH));
+  const mx = bx + bw * frac;
+  ctx.fillStyle = '#fff6e3';
+  ellipse(ctx, mx, 54.5, 5.6, 5.6); ctx.fill();
+  ctx.strokeStyle = '#7a2d12';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#e8a13a';
+  ctx.beginPath();
+  ctx.moveTo(mx + 4, 51.8); ctx.lineTo(mx + 10.5, 54.5); ctx.lineTo(mx + 4, 57.2);
+  ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#ffe9a8';
   ctx.font = 'bold 10px system-ui, sans-serif';
   ctx.textAlign = 'right';

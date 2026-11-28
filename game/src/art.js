@@ -176,6 +176,60 @@ export function drawTurkey(ctx, x, y, o = {}) {
   ctx.restore();
 }
 
+// ------------------------------------------------------------- the scarecrow
+// A silent farmyard witness: pumpkin head, plaid shirt, straw everywhere.
+// (x, gy) is the ground anchor of its post.
+export function drawScarecrow(ctx, x, gy) {
+  ctx.strokeStyle = '#5d3a1a';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy - 108); ctx.stroke();
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(x - 34, gy - 88); ctx.lineTo(x + 34, gy - 80); ctx.stroke();
+  // plaid shirt body
+  ctx.fillStyle = '#a34a3a';
+  ctx.beginPath();
+  ctx.moveTo(x, gy - 96);
+  ctx.lineTo(x + 20, gy - 40);
+  ctx.lineTo(x + 8, gy - 38);
+  ctx.lineTo(x - 8, gy - 38);
+  ctx.lineTo(x - 20, gy - 40);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillRect(x - 3, gy - 96, 4, 56);
+  // straw hands
+  ctx.strokeStyle = '#e8c35a';
+  ctx.lineWidth = 3;
+  for (const s of [-1, 1]) {
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + s * 34, gy - 84 + s * 4);
+      ctx.lineTo(x + s * (42 + Math.abs(i) * 2), gy - 84 + s * 4 + i * 5);
+      ctx.stroke();
+    }
+  }
+  // pumpkin head with a stitched grin + straw hat
+  ctx.fillStyle = '#e07b1e';
+  ellipse(ctx, x, gy - 112, 15, 13); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,52,8,0.55)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, gy - 112, 8, Math.PI * 0.3, Math.PI * 0.7); ctx.stroke();
+  ctx.fillStyle = '#3a2410';
+  ctx.beginPath();
+  ctx.moveTo(x - 8, gy - 116); ctx.lineTo(x - 3, gy - 116); ctx.lineTo(x - 5.5, gy - 111); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + 3, gy - 116); ctx.lineTo(x + 8, gy - 116); ctx.lineTo(x + 5.5, gy - 111); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#3a2410';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x - 7, gy - 105);
+  for (let i = 0; i < 4; i++) ctx.lineTo(x - 3.5 + i * 3.5, gy - 103 - (i % 2) * 2.4);
+  ctx.lineTo(x + 7, gy - 105);
+  ctx.stroke();
+  ctx.fillStyle = '#d9a441';
+  ellipse(ctx, x, gy - 124, 21, 5); ctx.fill();
+  rr(ctx, x - 9, gy - 138, 18, 13, 3); ctx.fill();
+}
+
 // ---------------------------------------------------------------- Bram's dog
 // Biscuit: a small farm dog who runs with the farmer — all enthusiasm, no plan.
 // (x, y) is the dog's ground anchor, facing right.
