@@ -337,5 +337,8 @@ export function update(w, dt, input, events) {
 }
 
 export function farmerScreenX(w) {
-  return -34 + (w.catch / CATCH_MAX) * 238;
+  // the top end is unchanged (he is on top of you at full grip), but the floor
+  // rises so Bram always looms at the left edge — at zero grip he used to
+  // vanish entirely and the dog chased alone, against the game's own pitch
+  return -6 + (w.catch / CATCH_MAX) * 210;
 }
