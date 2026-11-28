@@ -640,16 +640,31 @@ export function drawLantern(ctx, x, y, t) {
   const sway = Math.sin(t * 1.4 + x) * 3;
   ctx.strokeStyle = 'rgba(40,22,10,0.8)';
   ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + sway, y - 12); ctx.stroke();
-  const glow = ctx.createRadialGradient(x + sway, y, 2, x + sway, y, 44);
-  glow.addColorStop(0, 'rgba(255,196,86,0.55)');
+  ctx.beginPath(); ctx.moveTo(x, y - 52); ctx.lineTo(x + sway, y - 18); ctx.stroke();
+  // a glow big enough to justify the light pools on the barn floor
+  const glow = ctx.createRadialGradient(x + sway, y, 2, x + sway, y, 64);
+  glow.addColorStop(0, 'rgba(255,196,86,0.65)');
   glow.addColorStop(1, 'rgba(255,196,86,0)');
   ctx.fillStyle = glow;
-  ellipse(ctx, x + sway, y, 44, 44); ctx.fill();
+  ellipse(ctx, x + sway, y, 64, 64); ctx.fill();
+  // iron frame: cap, glass, cross bars, base knob — a lantern, not a latch
   ctx.fillStyle = '#3a2415';
-  rr(ctx, x + sway - 7, y - 12, 14, 20, 3); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + sway - 8, y - 16); ctx.lineTo(x + sway + 8, y - 16); ctx.lineTo(x + sway + 3.5, y - 22); ctx.lineTo(x + sway - 3.5, y - 22);
+  ctx.closePath(); ctx.fill();
+  rr(ctx, x + sway - 10, y - 16, 20, 30, 3); ctx.fill();
   ctx.fillStyle = '#ffcf6e';
-  rr(ctx, x + sway - 4, y - 8, 8, 12, 2); ctx.fill();
+  rr(ctx, x + sway - 6.5, y - 12.5, 13, 23, 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,246,214,0.95)';
+  ellipse(ctx, x + sway, y - 1, 3.6, 6.4); ctx.fill();
+  ctx.strokeStyle = 'rgba(58,36,21,0.85)';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x + sway, y - 12.5); ctx.lineTo(x + sway, y + 10.5);
+  ctx.moveTo(x + sway - 6.5, y - 1); ctx.lineTo(x + sway + 6.5, y - 1);
+  ctx.stroke();
+  ctx.fillStyle = '#3a2415';
+  ellipse(ctx, x + sway, y + 16.5, 4, 3); ctx.fill();
 }
 
 // ---------------------------------------------------------------- hazards & pickups
@@ -793,18 +808,20 @@ export function drawOven(ctx, x, gy, flame, t) {
   ctx.fillStyle = open ? '#120d0a' : '#45454d';
   rr(ctx, x + 12, gy - 66, 62, 56, 6); ctx.fill();
   if (open) {
+    // flame as three flickering tongues, not a searchlight cone
     const flick = 0.85 + Math.sin(t * 31) * 0.15;
     const fw = (26 + flame * 74) * flick;
-    const grad = ctx.createLinearGradient(x + 14, 0, x + 14 + fw + 34, 0);
-    grad.addColorStop(0, 'rgba(255,120,20,0.95)');
-    grad.addColorStop(0.55, 'rgba(255,176,32,0.8)');
-    grad.addColorStop(1, 'rgba(255,200,60,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(x + 14, gy - 62);
-    ctx.quadraticCurveTo(x + 14 + fw, gy - 52, x + 14 + fw + 34, gy - 38);
-    ctx.quadraticCurveTo(x + 14 + fw, gy - 26, x + 14, gy - 16);
-    ctx.closePath(); ctx.fill();
+    const tongue = (cy, len, hgt, col, ph) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(x + 14, cy - hgt * 0.55);
+      ctx.quadraticCurveTo(x + 14 + len * 0.55, cy - hgt, x + 14 + len, cy + Math.sin(t * 23 + ph) * 3.5);
+      ctx.quadraticCurveTo(x + 14 + len * 0.55, cy + hgt * 0.8, x + 14, cy + hgt * 0.55);
+      ctx.closePath(); ctx.fill();
+    };
+    tongue(gy - 40, fw + 30, 17, 'rgba(255,110,18,0.92)', 0);
+    tongue(gy - 37, fw * 0.72 + 18, 12.5, 'rgba(255,176,32,0.92)', 2.1);
+    tongue(gy - 39.5, fw * 0.45 + 10, 8, 'rgba(255,226,140,0.95)', 4.4);
     ctx.fillStyle = 'rgba(255,230,150,0.9)';
     ellipse(ctx, x + 26, gy - 38, 13, 10); ctx.fill();
   } else {

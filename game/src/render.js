@@ -605,16 +605,19 @@ export function drawWorld(ctx, w) {
   }
   ctx.globalAlpha = 1;
 
-  // score floaters
+  // score floaters — pill chips, like every other event callout in the HUD
   ctx.textAlign = 'center';
-  ctx.font = 'bold 17px system-ui, sans-serif';
+  ctx.font = 'bold 15px system-ui, sans-serif';
   for (const f of w.floaters) {
     ctx.globalAlpha = Math.max(0, 1 - f.t / 1.1);
+    const tw = ctx.measureText(f.text).width;
+    ctx.fillStyle = 'rgba(26,13,6,0.85)';
+    rr(ctx, f.x - tw / 2 - 11, f.y - 16, tw + 22, 23, 11.5); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,205,120,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
     ctx.fillStyle = f.col;
-    ctx.strokeStyle = 'rgba(40,20,5,0.65)';
-    ctx.lineWidth = 3.5;
-    ctx.strokeText(f.text, f.x, f.y);
-    ctx.fillText(f.text, f.x, f.y);
+    ctx.fillText(f.text, f.x, f.y + 1);
   }
   ctx.globalAlpha = 1;
 
@@ -736,7 +739,7 @@ export function drawHUD(ctx, w, muted) {
     if (fill > 0) { rr(ctx, segX, 48, segW * fill, 13, 6); ctx.fill(); }
     ctx.fillStyle = 'rgba(255,246,227,0.85)';
     ctx.font = 'bold 9px system-ui, sans-serif';
-    ctx.fillText(['FARM', 'BARN', 'KITCHEN'][i], segX + segW / 2, 58);
+    ctx.fillText(['FARM', 'BARN', 'KITCHEN'][i], segX + segW / 2, 73);
   }
   // the turkey's own head marks its progress along the bar
   const frac = Math.max(0, Math.min(1, w.distance / RUN_LENGTH));
