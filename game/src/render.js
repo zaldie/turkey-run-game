@@ -35,13 +35,16 @@ function drawFarm(ctx, w, alpha) {
   ctx.fillRect(sunX - 200, sunY - 200, 400, 400);
   ctx.fillStyle = '#ffe9a8';
   ellipse(ctx, sunX, sunY, 40, 40); ctx.fill();
-  // clouds
-  ctx.fillStyle = 'rgba(255,214,170,0.75)';
+  // clouds — lit tops, dusky bellies
   for (let i = 0; i < 4; i++) {
     const cx = ((i * 330 - w.scroll * 0.05) % (W + 260) + W + 260) % (W + 260) - 130;
     const cy = 54 + (i % 2) * 44;
+    ctx.fillStyle = 'rgba(255,214,170,0.75)';
     ellipse(ctx, cx, cy, 52, 15); ctx.fill();
     ellipse(ctx, cx + 30, cy + 5, 38, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(146,84,110,0.20)';
+    ellipse(ctx, cx + 4, cy + 10, 34, 8); ctx.fill();
+    ellipse(ctx, cx + 32, cy + 13, 22, 6); ctx.fill();
   }
   // far hills
   ctx.fillStyle = '#a34d33';
@@ -124,6 +127,9 @@ function drawGround(ctx, w, base, dark, light, kind) {
     const idx = Math.floor((w.scroll + x) / tileW);
     const h1 = hash(idx * 7 + 2);
     if (kind === 'farm') {
+      // the worn dirt path the chase runs on
+      ctx.fillStyle = 'rgba(255,222,170,0.10)';
+      ctx.fillRect(x - off, GROUND_Y + 28, tileW, 38);
       // wheel-rut lines of the farm track, scrolling with the ground
       ctx.strokeStyle = 'rgba(62,38,16,0.35)';
       ctx.lineWidth = 2;
@@ -375,9 +381,17 @@ export function drawBackground(ctx, w) {
 
 // ------------------------------------------------------------------ the world
 
+const GROUND_SHADOW_W = { fence: 64, hay: 84, barrel: 40, crates: 46, oven: 86, pot: 44, pin: 56 };
+
 function drawEntity(ctx, w, e) {
   const sx = e.x - w.scroll;
   if (sx < -240 || sx > W + 240) return;
+  const gw = GROUND_SHADOW_W[e.type];
+  if (gw) { // soft contact shadow grounding the prop
+    ctx.fillStyle = 'rgba(30,14,4,0.22)';
+    ellipse(ctx, sx + gw / 2, GROUND_Y + 8, gw * 0.52, 5.5);
+    ctx.fill();
+  }
   switch (e.type) {
     case 'fence': drawFenceHazard(ctx, sx, GROUND_Y); break;
     case 'hay': drawHayBale(ctx, sx, GROUND_Y); break;
@@ -410,9 +424,20 @@ export function drawWorld(ctx, w) {
 
   for (const e of w.entities) drawEntity(ctx, w, e);
 
+  // contact shadow under the turkey — shrinks and fades as it gains height
+  if (w.state === 'play') {
+    const airK = Math.max(0, Math.min(1, 1 - (GROUND_Y - tk.y) / 190));
+    ctx.fillStyle = `rgba(30,14,4,${0.14 + airK * 0.18})`;
+    ellipse(ctx, TURKEY_X + 4, GROUND_Y + 11, 28 + airK * 20, 6.5);
+    ctx.fill();
+  }
+
   // farmer — always on the turkey's tail (title/end screens pose their own cast)
   const fx = farmerScreenX(w);
   if (w.state === 'play') {
+    ctx.fillStyle = 'rgba(30,14,4,0.28)';
+    ellipse(ctx, fx + 46, GROUND_Y + 11, 42, 7); ctx.fill();
+    ellipse(ctx, fx + 98, GROUND_Y + 9, 27, 5.5); ctx.fill();
     // Biscuit the dog runs ahead of Bram, tongue out
     drawDog(ctx, fx + 96, GROUND_Y, { runPhase: w.farmer.runPhase * 1.35 + 1 });
     if (w.farmer.decoyT > 0) {

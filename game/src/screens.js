@@ -14,14 +14,18 @@ function bigPanel(ctx, x, y, wdt, hgt) {
 }
 
 export function drawTitle(ctx, w, save) {
-  // posed chase at the bottom of the farm scene — the turkey a touch larger than life
+  // posed chase at the bottom of the farm scene — the turkey as the hero of the cover
+  ctx.fillStyle = 'rgba(30,14,4,0.25)';
+  ellipse(ctx, 140, GROUND_Y + 12, 46, 7.5); ctx.fill();
+  ellipse(ctx, 336, GROUND_Y + 10, 28, 5.5); ctx.fill();
+  ellipse(ctx, 592, GROUND_Y + 13, 62, 9); ctx.fill();
+  drawFarmer(ctx, 128, GROUND_Y, { runPhase: w.t * 11 });
+  drawDog(ctx, 330, GROUND_Y, { runPhase: w.t * 15 + 1 });
   ctx.save();
-  ctx.translate(330, GROUND_Y);
-  ctx.scale(1.16, 1.16);
+  ctx.translate(585, GROUND_Y);
+  ctx.scale(1.45, 1.45);
   drawTurkey(ctx, 0, 0, { runPhase: w.t * 12.5, t: w.t });
   ctx.restore();
-  drawFarmer(ctx, 128, GROUND_Y, { runPhase: w.t * 11 });
-  drawDog(ctx, 226, GROUND_Y, { runPhase: w.t * 15 + 1 });
 
   bigPanel(ctx, 197, 30, 630, 302);
   // badge

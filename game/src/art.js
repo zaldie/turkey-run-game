@@ -114,6 +114,13 @@ export function drawTurkey(ctx, x, y, o = {}) {
     ctx.arc(-8 + i * 11, -2 + (i % 2) * 5, 7.5, Math.PI * 0.15, Math.PI * 0.85);
     ctx.stroke();
   }
+  // storybook light: a warm radial glow pooling on the back, fading to the belly
+  const tg = ctx.createRadialGradient(-10, -13, 4, -4, -4, 38);
+  tg.addColorStop(0, 'rgba(255,238,205,0.30)');
+  tg.addColorStop(1, 'rgba(255,238,205,0)');
+  ctx.fillStyle = tg;
+  ellipse(ctx, 0, 0, 30, 21);
+  ctx.fill();
 
   // wing — flaps hard while gliding
   ctx.save();
@@ -202,6 +209,9 @@ export function drawDog(ctx, x, y, o = {}) {
   ctx.strokeStyle = 'rgba(46,26,12,0.35)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
+  ctx.fillStyle = 'rgba(255,225,170,0.35)';
+  ellipse(ctx, -3, 3.5, 15, 6.5);
+  ctx.fill();
   ctx.fillStyle = '#8a5a2b';
   ellipse(ctx, -6, 6, 12, 7);
   ctx.fill();
@@ -287,6 +297,16 @@ export function drawFarmer(ctx, x, y, o = {}) {
   ctx.fillStyle = '#f1c40f';
   ellipse(ctx, -6, 54, 2.6, 2.6); ctx.fill();
   ellipse(ctx, 10, 54, 2.6, 2.6); ctx.fill();
+  // storybook shading on the torso: warm top light, shade pooling at the hem
+  ctx.save();
+  rr(ctx, -19, 26, 42, 56, 9); ctx.clip();
+  const fg = ctx.createLinearGradient(0, 26, 0, 82);
+  fg.addColorStop(0, 'rgba(255,230,190,0.20)');
+  fg.addColorStop(0.55, 'rgba(255,230,190,0)');
+  fg.addColorStop(1, 'rgba(30,10,0,0.22)');
+  ctx.fillStyle = fg;
+  ctx.fillRect(-19, 26, 42, 56);
+  ctx.restore();
 
   // back arm pumping
   ctx.strokeStyle = PAL.farmerShirt;
