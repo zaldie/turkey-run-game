@@ -578,6 +578,16 @@ export function drawCrates(ctx, x, gy) {
 // The oven: a black iron range whose door bursts open with flame on a timer.
 // flame: 0 (shut) .. 1 (full burst)
 export function drawOven(ctx, x, gy, flame, t) {
+  // heat shimmer + steam wisps off the hot stovetop
+  ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  for (const [ox, ph] of [[22, 0], [56, 2.1]]) {
+    ctx.beginPath();
+    ctx.moveTo(x + ox, gy - 136);
+    ctx.quadraticCurveTo(x + ox + 6 + Math.sin(t * 3 + ph) * 3, gy - 152, x + ox + Math.sin(t * 2.2 + ph) * 5, gy - 170);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#2b2b30';
   rr(ctx, x, gy - 108, 86, 108, 8); ctx.fill();
   ctx.fillStyle = '#3d3d44';

@@ -152,6 +152,39 @@ export function drawEnd(ctx, w, save) {
     dawn.addColorStop(1, 'rgba(247,168,60,0.92)');
     ctx.fillStyle = dawn;
     ctx.fillRect(0, 0, W, H);
+    // celebration dressing: bunting swags + falling confetti over the yard
+    const flagCols = ['#e74c3c', '#f4b942', '#3fa46a', '#4a90c2', '#e8e3d5'];
+    ctx.lineWidth = 2.4;
+    for (const [x0, x1, sag] of [[-10, 520, 54], [500, 1034, 64]]) {
+      ctx.strokeStyle = 'rgba(43,26,12,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(x0, 26);
+      ctx.quadraticCurveTo((x0 + x1) / 2, 26 + sag, x1, 26);
+      ctx.stroke();
+      for (let i = 1; i < 9; i++) {
+        const tt = i / 9;
+        const fx = (1 - tt) * (1 - tt) * x0 + 2 * (1 - tt) * tt * ((x0 + x1) / 2) + tt * tt * x1;
+        const fy = (1 - tt) * (1 - tt) * 26 + 2 * (1 - tt) * tt * (26 + sag) + tt * tt * 26;
+        ctx.fillStyle = flagCols[i % flagCols.length];
+        ctx.beginPath();
+        ctx.moveTo(fx - 11, fy);
+        ctx.lineTo(fx + 11, fy);
+        ctx.lineTo(fx, fy + 19);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    for (let i = 0; i < 34; i++) {
+      const r1 = Math.abs(Math.sin(i * 127.1) * 43758.5453) % 1;
+      const r2 = Math.abs(Math.sin(i * 311.7) * 12543.123) % 1;
+      const cxp = r1 * W;
+      const cyp = (r2 * H * 0.62 + w.t * 46) % (H * 0.66);
+      ctx.save();
+      ctx.translate(cxp + Math.sin(w.t * 2 + i) * 7, cyp);
+      ctx.rotate(i * 1.7 + w.t * (1 + r2));
+      ctx.fillStyle = flagCols[i % flagCols.length];
+      ctx.fillRect(-5, -2.5, 10, 5);
+      ctx.restore();
+    }
     drawPardonGate(ctx, 742, GROUND_Y, w.t);
     drawTurkey(ctx, 672, GROUND_Y, { runPhase: 0, t: w.t, gliding: true });
     bigPanel(ctx, 36, 96, 566, 348);

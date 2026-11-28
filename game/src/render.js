@@ -202,6 +202,31 @@ function drawBarnBg(ctx, w) {
     ctx.moveTo(wx + 4, 196); ctx.lineTo(wx + 70, 196); ctx.lineTo(wx + 150, GROUND_Y); ctx.lineTo(wx + 40, GROUND_Y);
     ctx.closePath(); ctx.fill();
   }
+  // wall dressing between the windows: pitchforks and lucky horseshoes
+  for (let i = 0; i < 3; i++) {
+    const dx = 130 + i * 330 - (w.scroll * 0.2 % 330) + 182;
+    if (i % 2 === 0) {
+      ctx.strokeStyle = '#9aa0a6';
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(dx - 11, 106); ctx.lineTo(dx - 11, 134);
+      ctx.moveTo(dx + 11, 106); ctx.lineTo(dx + 11, 134);
+      ctx.moveTo(dx, 112); ctx.lineTo(dx, 134);
+      ctx.moveTo(dx - 11, 134); ctx.quadraticCurveTo(dx, 142, dx + 11, 134);
+      ctx.stroke();
+      ctx.strokeStyle = '#5d3a1a';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath(); ctx.moveTo(dx, 138); ctx.lineTo(dx, 224); ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#777d84';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.arc(dx, 172, 16, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
+      ctx.fillStyle = '#3a3f44';
+      for (const [nx, ny] of [[-13, 160], [13, 160], [-15, 178], [15, 178]]) {
+        ellipse(ctx, dx + nx, ny, 1.9, 1.9); ctx.fill();
+      }
+    }
+  }
   // shelves with jars
   const shelfOff = w.scroll * 0.55;
   for (let tile = Math.floor(shelfOff / 300) - 1; tile < Math.floor(shelfOff / 300) + 5; tile++) {
