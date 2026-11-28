@@ -236,6 +236,7 @@ function drawBarnBg(ctx, w) {
   // wall dressing between the windows: pitchforks and lucky horseshoes
   for (let i = 0; i < 3; i++) {
     const dx = 130 + i * 330 - (w.scroll * 0.2 % 330) + 182;
+    if (dx < 235 || dx > 795) continue; // keep clear of the HUD panels' band
     if (i % 2 === 0) {
       ctx.strokeStyle = '#9aa0a6';
       ctx.lineWidth = 3.6;
@@ -300,6 +301,13 @@ function drawKitchenBg(ctx, w) {
   wall.addColorStop(1, '#a85f45');
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, W, GROUND_Y + 2);
+  // wainscot band below the chair rail — structure for the big empty wall span
+  ctx.fillStyle = 'rgba(40,14,6,0.16)';
+  ctx.fillRect(0, 336, W, GROUND_Y - 336);
+  ctx.fillStyle = '#5d3423';
+  ctx.fillRect(0, 330, W, 7);
+  ctx.fillStyle = 'rgba(255,220,180,0.20)';
+  ctx.fillRect(0, 330, W, 2);
   ctx.strokeStyle = 'rgba(60,20,10,0.20)';
   ctx.lineWidth = 2;
   const tileOff = (w.scroll * 0.3) % 84;

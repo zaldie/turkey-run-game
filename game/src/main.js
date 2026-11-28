@@ -32,6 +32,10 @@ const shotKind = params.get('shot');
 
 const input = { jumpHeld: false, slideHeld: false, jumpPressed: false, dashPressed: false, decoyPressed: false };
 let world = shotKind ? makeShotWorld(shotKind) : createWorld();
+if (shotKind) {
+  // staged scenes show a veteran's save line, consistent with their staged stats
+  save = { best: Math.max(save.best, 8640), escapes: Math.max(save.escapes, 3) };
+}
 let announced = '';
 
 function handleEventSfx(events) {

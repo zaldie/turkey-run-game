@@ -1,7 +1,7 @@
 // No Gravy Tonight! — title and end screens, drawn over the game's own world render.
 
 import { GROUND_Y, H, RUN_LENGTH, W } from './config.js';
-import { PAL, drawDog, drawFarmer, drawPardonGate, drawTurkey, ellipse, rr } from './art.js';
+import { PAL, drawDog, drawFarmer, drawPardonGate, drawPumpkin, drawTurkey, ellipse, rr } from './art.js';
 import { bubble } from './render.js';
 
 function bigPanel(ctx, x, y, wdt, hgt) {
@@ -21,6 +21,9 @@ export function drawTitle(ctx, w, save) {
   ellipse(ctx, 592, GROUND_Y + 13, 62, 9); ctx.fill();
   drawFarmer(ctx, 128, GROUND_Y, { runPhase: w.t * 11 });
   drawDog(ctx, 330, GROUND_Y, { runPhase: w.t * 15 + 1 });
+  // pumpkin cluster filling the right of the strip
+  drawPumpkin(ctx, 884, GROUND_Y + 2, 1.3);
+  drawPumpkin(ctx, 950, GROUND_Y + 2, 0.9);
   ctx.save();
   ctx.translate(585, GROUND_Y);
   ctx.scale(1.45, 1.45);
@@ -186,7 +189,13 @@ export function drawEnd(ctx, w, save) {
       ctx.restore();
     }
     drawPardonGate(ctx, 742, GROUND_Y, w.t);
-    drawTurkey(ctx, 672, GROUND_Y, { runPhase: 0, t: w.t, gliding: true });
+    ctx.fillStyle = 'rgba(30,14,4,0.25)';
+    ellipse(ctx, 678, GROUND_Y + 12, 52, 8); ctx.fill();
+    ctx.save();
+    ctx.translate(672, GROUND_Y);
+    ctx.scale(1.25, 1.25);
+    drawTurkey(ctx, 0, 0, { runPhase: 0, t: w.t, gliding: true });
+    ctx.restore();
     bigPanel(ctx, 36, 96, 566, 348);
     drawEndBody(ctx, w, save, 319);
     return;
