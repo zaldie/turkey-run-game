@@ -107,6 +107,20 @@ export function sfxNearMiss() {
   noise(0.1, 0.09, 0, 3400);
 }
 
+export function sfxPotLand() {
+  // an iron clang: low thud, a noise strike, two detuned metal pings
+  tone(130, 0.16, 'square', 0.18, 0, 55);
+  noise(0.1, 0.14, 0, 2600);
+  tone(1244, 0.22, 'sine', 0.07);
+  tone(1866, 0.14, 'sine', 0.05, 0.012);
+}
+
+export function sfxZone() {
+  // a bright two-pluck chime as the zone banner lands
+  tone(784, 0.1, 'triangle', 0.13);
+  tone(1175, 0.16, 'triangle', 0.12, 0.08);
+}
+
 export function sfxCaught() {
   tone(392, 0.25, 'triangle', 0.16);
   tone(330, 0.25, 'triangle', 0.16, 0.24);

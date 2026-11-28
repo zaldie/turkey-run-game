@@ -8,7 +8,7 @@ import { drawEnd, drawTitle } from './screens.js';
 import { makeShotWorld } from './shots.js';
 import {
   ensureAudio, isMuted, sfxCaught, sfxCorn, sfxDash, sfxEscaped, sfxFeather, sfxGobble,
-  sfxHit, sfxJump, sfxNearMiss, sfxOven, sfxSquawk, startMusic, toggleMute,
+  sfxHit, sfxJump, sfxNearMiss, sfxOven, sfxPotLand, sfxSquawk, sfxZone, startMusic, toggleMute,
 } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -47,6 +47,8 @@ function handleEventSfx(events) {
     else if (e === 'hit') sfxHit();
     else if (e === 'near') sfxNearMiss();
     else if (e === 'oven') sfxOven();
+    else if (e === 'potland') sfxPotLand();
+    else if (e === 'zone') sfxZone();
     else if (e === 'decoy') sfxGobble();
     else if (e === 'hide') sfxSquawk();
     else if (e === 'caught') { sfxCaught(); onEnd(false); }
