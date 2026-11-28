@@ -235,73 +235,119 @@ export function drawScarecrow(ctx, x, gy) {
 // (x, y) is the dog's ground anchor, facing right.
 export function drawDog(ctx, x, y, o = {}) {
   const run = o.runPhase || 0;
-  const bob = Math.abs(Math.sin(run)) * 3.4;
-  const top = y - 34 - bob;
+  const bob = Math.abs(Math.sin(run)) * 2.6;
+  const f1 = Math.sin(run) * 7; // front-leg stride
+  const f2 = Math.sin(run + Math.PI) * 6.5; // hind-leg stride
   ctx.save();
-  ctx.translate(x, top);
-  // tail — wagging hard
-  ctx.strokeStyle = '#8a5a2b';
-  ctx.lineWidth = 4.5;
+  ctx.translate(x, y);
   ctx.lineCap = 'round';
+
+  // tail — thick at the base, wagging hard
+  ctx.strokeStyle = '#8a5a2b';
+  ctx.lineWidth = 5.5;
   ctx.beginPath();
-  ctx.moveTo(-20, 8);
-  ctx.quadraticCurveTo(-30, 2 + Math.sin(run * 1.7) * 4, -32, -6 + Math.sin(run * 1.7) * 5);
+  ctx.moveTo(-22, -25 - bob * 0.4);
+  ctx.quadraticCurveTo(-32, -30 + Math.sin(run * 1.7) * 3, -31, -41 + Math.sin(run * 1.7) * 5);
   ctx.stroke();
-  // legs
+
+  // far legs (darker, half a stride out of phase)
   ctx.strokeStyle = '#7c4f22';
-  ctx.lineWidth = 4.5;
-  const l1 = Math.sin(run) * 9;
-  const l2 = Math.sin(run + Math.PI) * 9;
+  ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(-11, 20); ctx.lineTo(-11 + l1, 32 + bob * 0.3);
-  ctx.moveTo(10, 20); ctx.lineTo(10 + l2, 32 + bob * 0.3);
+  ctx.moveTo(11, -20 - bob); ctx.lineTo(11 - f1 * 0.8, -2);
+  ctx.moveTo(-13, -20 - bob); ctx.lineTo(-13 - f2 * 0.8, -2);
   ctx.stroke();
-  // body
+
+  // body — chest and hindquarters as two masses with a saddle patch
   ctx.fillStyle = '#a06a30';
-  ellipse(ctx, 0, 10, 23, 12.5);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+  ellipse(ctx, -13, -27 - bob, 14.5, 12.5); ctx.fill();
+  ellipse(ctx, 10, -27 - bob, 15.5, 12); ctx.fill();
+  ellipse(ctx, -1, -28 - bob, 16, 11.5); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.30)';
   ctx.lineWidth = 1.8;
+  ellipse(ctx, -1, -28 - bob, 24.5, 12); ctx.stroke();
+  ctx.fillStyle = '#8a5a2b'; // saddle patch over the back
+  ctx.beginPath();
+  ctx.ellipse(-5, -35 - bob, 13.5, 6, -0.06, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,225,170,0.32)'; // warm light along the back
+  ctx.beginPath();
+  ctx.ellipse(2, -36.5 - bob, 12, 4.6, 0, Math.PI * 1.08, Math.PI * 1.7);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(90,55,20,0.35)'; // belly shade
+  ctx.beginPath();
+  ctx.ellipse(0, -19.5 - bob, 15, 4.6, 0, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.fill();
+
+  // near hind leg — a real haunch: thigh curve, hock, paw
+  ctx.strokeStyle = '#a06a30';
+  ctx.lineWidth = 6.5;
+  ctx.beginPath();
+  ctx.moveTo(-14, -26 - bob);
+  ctx.quadraticCurveTo(-20, -15 - bob * 0.5, -11 + f2 * 0.35, -9);
+  ctx.lineTo(-9 + f2, -2.5);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,225,170,0.35)';
-  ellipse(ctx, -3, 3.5, 15, 6.5);
-  ctx.fill();
-  ctx.fillStyle = '#8a5a2b';
-  ellipse(ctx, -6, 6, 12, 7);
-  ctx.fill();
-  // head + floppy ear + snout
   ctx.fillStyle = '#a06a30';
-  ellipse(ctx, 22, 0, 11.5, 9.5);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+  ellipse(ctx, -6.5 + f2, -2, 5.6, 2.9); ctx.fill();
+  // near front leg + paw
+  ctx.lineWidth = 5.5;
+  ctx.beginPath();
+  ctx.moveTo(14, -24 - bob);
+  ctx.lineTo(13 + f1, -2.5);
   ctx.stroke();
-  ctx.fillStyle = '#7c4f22';
-  ellipse(ctx, 17, 2, 5.5, 9);
-  ctx.fill();
-  ctx.fillStyle = '#bd8140';
-  ellipse(ctx, 31, 3, 6.5, 4.6);
-  ctx.fill();
-  ctx.fillStyle = '#2b1a0e';
-  ellipse(ctx, 36.5, 1.5, 2.6, 2.2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ellipse(ctx, 24, -3, 3.4, 3.4);
-  ctx.fill();
-  ctx.fillStyle = PAL.ink;
-  ellipse(ctx, 25.2, -3, 1.7, 1.7);
-  ctx.fill();
-  // tongue out, running happy
+  ellipse(ctx, 15.5 + f1, -2, 5.4, 2.9); ctx.fill();
+
+  // head — skull, a muzzle with a jaw line, one floppy ear
+  ctx.fillStyle = '#a06a30';
+  ellipse(ctx, 25, -38 - bob, 11.5, 9.8); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.30)';
+  ctx.stroke();
+  ctx.fillStyle = '#bd8140'; // muzzle
+  ellipse(ctx, 34.5, -34.5 - bob, 8.4, 5.6); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,26,12,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); // jaw line
+  ctx.moveTo(29, -30.5 - bob);
+  ctx.quadraticCurveTo(35, -29 - bob, 40, -31.5 - bob);
+  ctx.stroke();
+  ctx.fillStyle = '#2b1a0e'; // nose
+  ellipse(ctx, 41.5, -36.5 - bob, 3.1, 2.7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ellipse(ctx, 40.6, -37.6 - bob, 1.1, 0.9); ctx.fill();
+  // tongue lolling out under the muzzle
   ctx.fillStyle = '#e06a7a';
   ctx.beginPath();
-  ctx.moveTo(30, 7);
-  ctx.quadraticCurveTo(34, 12, 30.5, 13.5);
-  ctx.quadraticCurveTo(27.5, 11, 28, 6.5);
+  ctx.moveTo(33, -30 - bob);
+  ctx.quadraticCurveTo(37.5, -24.5 - bob, 33.5, -23.2 - bob);
+  ctx.quadraticCurveTo(30.5, -25 - bob, 31, -29.5 - bob);
   ctx.closePath(); ctx.fill();
-  // red collar
-  ctx.strokeStyle = '#c0392b';
-  ctx.lineWidth = 3.6;
+  // eye — bright, with a tan brow spot above it
+  ctx.fillStyle = '#e8c39a';
+  ellipse(ctx, 27, -44.5 - bob, 4.4, 2.8); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ellipse(ctx, 27, -40 - bob, 3.5, 3.5); ctx.fill();
+  ctx.fillStyle = PAL.ink;
+  ellipse(ctx, 28.3, -40 - bob, 1.8, 1.8); ctx.fill();
+  // floppy ear, dark, hanging over the back of the skull
+  ctx.fillStyle = '#7c4f22';
   ctx.beginPath();
-  ctx.moveTo(14, 6); ctx.lineTo(19, 11);
+  ctx.moveTo(19, -46 - bob);
+  ctx.quadraticCurveTo(12.5, -44 - bob, 13.5, -33 - bob);
+  ctx.quadraticCurveTo(14.5, -27.5 - bob, 19.5, -29 - bob);
+  ctx.quadraticCurveTo(23, -33 - bob, 21.5, -42 - bob);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,225,170,0.20)';
+  ellipse(ctx, 17.5, -37 - bob, 2.4, 5.4); ctx.fill();
+  // red collar with a gold tag, sitting on the neck
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(15.5, -32 - bob); ctx.lineTo(20.5, -25.5 - bob);
+  ctx.stroke();
+  ctx.fillStyle = '#f1c40f';
+  ellipse(ctx, 19.5, -23.8 - bob, 2.7, 2.7); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,85,10,0.6)';
+  ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
 }
